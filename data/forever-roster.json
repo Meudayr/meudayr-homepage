@@ -31,13 +31,13 @@
     "notes": "do NOT",
     "webNotes": "",
     "publicNote": "do NOT",
-    "zone": "Mount Hyjal",
+    "zone": "Eastern Plaguelands",
     "isOnline": true,
     "lastOnlineDays": 0,
     "synced": true,
     "pin": "0926",
     "createdAt": "2026-09-15T00:27:10.405Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-7jo4",
@@ -63,16 +63,16 @@
     "professions": [],
     "profession1": "",
     "profession2": "",
-    "notes": "H.A.G.S.",
+    "notes": "zero overdraft fees",
     "webNotes": "",
-    "publicNote": "H.A.G.S.",
-    "zone": "Burning Steppes",
+    "publicNote": "zero overdraft fees",
+    "zone": "Thunder Bluff",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-4xj9",
@@ -101,13 +101,13 @@
     "notes": "brd",
     "webNotes": "",
     "publicNote": "brd",
-    "zone": "Undercity",
+    "zone": "Orgrimmar",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-xn5a",
@@ -142,7 +142,7 @@
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-v7vz",
@@ -177,7 +177,7 @@
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-oita",
@@ -212,7 +212,7 @@
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-e94f",
@@ -241,13 +241,13 @@
     "notes": "oggwarts",
     "webNotes": "",
     "publicNote": "oggwarts",
-    "zone": "Orgrimmar",
+    "zone": "Stranglethorn Vale",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-km6v",
@@ -277,12 +277,12 @@
     "webNotes": "",
     "publicNote": "Joe - BSing",
     "zone": "Burning Steppes",
-    "isOnline": false,
+    "isOnline": true,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1795357753942-npwh",
@@ -315,7 +315,7 @@
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-22T14:29:13.939Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794752107550-nlfk",
@@ -344,13 +344,81 @@
     "notes": "varfus crew",
     "webNotes": "",
     "publicNote": "varfus crew",
-    "zone": "Orgrimmar",
+    "zone": "Undercity",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-15T14:15:07.464Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
+  },
+  {
+    "id": "tbs-1794690747451-t8kg",
+    "playerName": "Fyah Fly",
+    "faction": "Horde",
+    "level": 60,
+    "rankName": "Gamon",
+    "rankIndex": 9,
+    "race": "Tauren",
+    "gender": "male",
+    "className": "Druid",
+    "spec": "Feral Combat",
+    "role": "Melee DPS",
+    "roles": [
+      "Melee DPS"
+    ],
+    "offspec": "",
+    "offspecRole": "",
+    "playstyle": "Raiding",
+    "playstyles": [
+      "Raiding"
+    ],
+    "professions": [],
+    "profession1": "",
+    "profession2": "",
+    "notes": "BIZARO gearing heals",
+    "webNotes": "",
+    "publicNote": "BIZARO gearing heals",
+    "zone": "Winterspring",
+    "isOnline": true,
+    "lastOnlineDays": 0,
+    "synced": false,
+    "pin": "",
+    "createdAt": "2026-11-14T21:12:27.451Z",
+    "updatedAt": "2026-12-02T20:48:28.841Z"
+  },
+  {
+    "id": "tbs-1796244508944-zzcv",
+    "playerName": "Girth Vaderz",
+    "faction": "Horde",
+    "level": 60,
+    "rankName": "Gamon",
+    "rankIndex": 9,
+    "race": "Orc",
+    "gender": "male",
+    "className": "Hunter",
+    "spec": "",
+    "role": "",
+    "roles": [],
+    "offspec": "",
+    "offspecRole": "",
+    "playstyle": "Raiding",
+    "playstyles": [
+      "Raiding"
+    ],
+    "professions": [],
+    "profession1": "",
+    "profession2": "",
+    "notes": "Rope shooter",
+    "webNotes": "",
+    "publicNote": "Rope shooter",
+    "zone": "Orgrimmar",
+    "isOnline": false,
+    "lastOnlineDays": 0,
+    "synced": false,
+    "pin": "",
+    "createdAt": "2026-12-02T20:48:28.841Z",
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-06p3",
@@ -379,13 +447,13 @@
     "notes": "wunkus",
     "webNotes": "",
     "publicNote": "wunkus",
-    "zone": "Badlands",
-    "isOnline": false,
+    "zone": "Undercity",
+    "isOnline": true,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1795357753942-v7i0",
@@ -412,13 +480,13 @@
     "notes": "Jackoff Gup",
     "webNotes": "",
     "publicNote": "Jackoff Gup",
-    "zone": "Undercity",
-    "isOnline": false,
+    "zone": "Blackrock Spire",
+    "isOnline": true,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-22T14:29:13.939Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-8h5g",
@@ -447,13 +515,13 @@
     "notes": "Rev",
     "webNotes": "",
     "publicNote": "Rev",
-    "zone": "Silithus",
+    "zone": "Winterspring",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-9ba8",
@@ -488,7 +556,7 @@
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-udpn",
@@ -517,13 +585,13 @@
     "notes": "glossy",
     "webNotes": "",
     "publicNote": "glossy",
-    "zone": "Undercity",
-    "isOnline": false,
+    "zone": "Dire Maul",
+    "isOnline": true,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1795869637855-ramu",
@@ -550,13 +618,13 @@
     "notes": "ferraro recruit, healer",
     "webNotes": "",
     "publicNote": "ferraro recruit, healer",
-    "zone": "Eastern Plaguelands",
-    "isOnline": false,
+    "zone": "Undercity",
+    "isOnline": true,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-28T12:40:37.851Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-cnf7",
@@ -587,52 +655,17 @@
     "publicNote": "TROHE FRIEND BIG BEEFER",
     "zone": "Thunder Bluff",
     "isOnline": false,
-    "lastOnlineDays": 1,
+    "lastOnlineDays": 2,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
-  },
-  {
-    "id": "tbs-1794690747451-t8kg",
-    "playerName": "Fyah Fly",
-    "faction": "Horde",
-    "level": 59,
-    "rankName": "Gamon",
-    "rankIndex": 9,
-    "race": "Tauren",
-    "gender": "male",
-    "className": "Druid",
-    "spec": "Feral Combat",
-    "role": "Melee DPS",
-    "roles": [
-      "Melee DPS"
-    ],
-    "offspec": "",
-    "offspecRole": "",
-    "playstyle": "Raiding",
-    "playstyles": [
-      "Raiding"
-    ],
-    "professions": [],
-    "profession1": "",
-    "profession2": "",
-    "notes": "b-zar",
-    "webNotes": "",
-    "publicNote": "b-zar",
-    "zone": "Undercity",
-    "isOnline": false,
-    "lastOnlineDays": 0,
-    "synced": false,
-    "pin": "",
-    "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-rrws",
     "playerName": "Noob Lock",
     "faction": "Horde",
-    "level": 55,
+    "level": 57,
     "rankName": "Gamon",
     "rankIndex": 9,
     "race": "Orc",
@@ -655,13 +688,13 @@
     "notes": "Noob, of course",
     "webNotes": "",
     "publicNote": "Noob, of course",
-    "zone": "The Barrens",
+    "zone": "Winterspring",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-f93k",
@@ -696,13 +729,13 @@
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-bxq5",
     "playerName": "Active Looter",
     "faction": "Horde",
-    "level": 52,
+    "level": 53,
     "rankName": "Gamon",
     "rankIndex": 9,
     "race": "Skyborne",
@@ -725,19 +758,19 @@
     "notes": "Noog - Mining and Enchant",
     "webNotes": "",
     "publicNote": "Noog - Mining and Enchant",
-    "zone": "Durotar",
+    "zone": "Swamp of Sorrows",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-s4rn",
     "playerName": "Malu Ban",
     "faction": "Horde",
-    "level": 52,
+    "level": 53,
     "rankName": "Gamon",
     "rankIndex": 9,
     "race": "Troll",
@@ -760,19 +793,19 @@
     "notes": "malu",
     "webNotes": "",
     "publicNote": "malu",
-    "zone": "Orgrimmar",
-    "isOnline": false,
+    "zone": "Felwood",
+    "isOnline": true,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-6559",
     "playerName": "Aedrix Sacbuddy",
     "faction": "Horde",
-    "level": 49,
+    "level": 51,
     "rankName": "Gamon",
     "rankIndex": 9,
     "race": "Undead",
@@ -795,13 +828,13 @@
     "notes": "the sac",
     "webNotes": "",
     "publicNote": "the sac",
-    "zone": "The Hinterlands",
+    "zone": "Un'Goro Crater",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-jrs7",
@@ -830,19 +863,19 @@
     "notes": "Ciferhex (wubs friend)",
     "webNotes": "",
     "publicNote": "Ciferhex (wubs friend)",
-    "zone": "Orgrimmar",
+    "zone": "Hillsbrad Foothills",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-h1qs",
     "playerName": "Hasheesh Hashey",
     "faction": "Horde",
-    "level": 45,
+    "level": 47,
     "rankName": "Gamon",
     "rankIndex": 9,
     "race": "Troll",
@@ -871,13 +904,13 @@
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1796130028086-v7mw",
     "playerName": "Shettrah Forever",
     "faction": "Horde",
-    "level": 45,
+    "level": 47,
     "rankName": "Gamon",
     "rankIndex": 9,
     "race": "Skyborne",
@@ -898,13 +931,13 @@
     "notes": "never guess who it is",
     "webNotes": "",
     "publicNote": "never guess who it is",
-    "zone": "Tanaris",
+    "zone": "Shen'dralas",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-12-01T13:00:28.083Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-cq31",
@@ -933,13 +966,46 @@
     "notes": "volgrin",
     "webNotes": "",
     "publicNote": "volgrin",
-    "zone": "Riverglades",
+    "zone": "Tanaris",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
+  },
+  {
+    "id": "tbs-1794938984959-vqt4",
+    "playerName": "No Budie",
+    "faction": "Horde",
+    "level": 44,
+    "rankName": "Gamon",
+    "rankIndex": 9,
+    "race": "Orc",
+    "gender": "male",
+    "className": "Hunter",
+    "spec": "",
+    "role": "",
+    "roles": [],
+    "offspec": "",
+    "offspecRole": "",
+    "playstyle": "Raiding",
+    "playstyles": [
+      "Raiding"
+    ],
+    "professions": [],
+    "profession1": "",
+    "profession2": "",
+    "notes": "varfus crew",
+    "webNotes": "",
+    "publicNote": "varfus crew",
+    "zone": "Arathi Highlands",
+    "isOnline": false,
+    "lastOnlineDays": 0,
+    "synced": false,
+    "pin": "",
+    "createdAt": "2026-11-17T18:09:44.954Z",
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-ksc1",
@@ -970,11 +1036,46 @@
     "publicNote": "Trohe Hunter #2",
     "zone": "Undercity",
     "isOnline": false,
+    "lastOnlineDays": 1,
+    "synced": false,
+    "pin": "",
+    "createdAt": "2026-11-14T21:12:27.451Z",
+    "updatedAt": "2026-12-02T20:48:28.841Z"
+  },
+  {
+    "id": "tbs-1794690747451-fwlp",
+    "playerName": "And Girl",
+    "faction": "Horde",
+    "level": 42,
+    "rankName": "Gamon",
+    "rankIndex": 9,
+    "race": "Skyborne",
+    "gender": "female",
+    "className": "Druid",
+    "spec": "Balance",
+    "role": "Ranged DPS",
+    "roles": [
+      "Ranged DPS"
+    ],
+    "offspec": "",
+    "offspecRole": "",
+    "playstyle": "Raiding",
+    "playstyles": [
+      "Raiding"
+    ],
+    "professions": [],
+    "profession1": "",
+    "profession2": "",
+    "notes": "and boy",
+    "webNotes": "",
+    "publicNote": "and boy",
+    "zone": "Riverglades",
+    "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-j0zv",
@@ -1003,13 +1104,13 @@
     "notes": "Bill's Eng/Miner",
     "webNotes": "",
     "publicNote": "Bill's Eng/Miner",
-    "zone": "Riverglades",
+    "zone": "Undercity",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-xvhn",
@@ -1038,48 +1139,13 @@
     "notes": "Julie's Tailor/Chanter",
     "webNotes": "",
     "publicNote": "Julie's Tailor/Chanter",
-    "zone": "Riverglades",
+    "zone": "Undercity",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
-  },
-  {
-    "id": "tbs-1794690747451-fwlp",
-    "playerName": "And Girl",
-    "faction": "Horde",
-    "level": 41,
-    "rankName": "Gamon",
-    "rankIndex": 9,
-    "race": "Skyborne",
-    "gender": "female",
-    "className": "Druid",
-    "spec": "Balance",
-    "role": "Ranged DPS",
-    "roles": [
-      "Ranged DPS"
-    ],
-    "offspec": "",
-    "offspecRole": "",
-    "playstyle": "Raiding",
-    "playstyles": [
-      "Raiding"
-    ],
-    "professions": [],
-    "profession1": "",
-    "profession2": "",
-    "notes": "and boy",
-    "webNotes": "",
-    "publicNote": "and boy",
-    "zone": "Stranglethorn Vale",
-    "isOnline": false,
-    "lastOnlineDays": 1,
-    "synced": false,
-    "pin": "",
-    "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-f2ls",
@@ -1108,52 +1174,19 @@
     "notes": "Wizard",
     "webNotes": "",
     "publicNote": "Wizard",
-    "zone": "Orgrimmar",
+    "zone": "Stranglethorn Vale",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
-  },
-  {
-    "id": "tbs-1794938984959-vqt4",
-    "playerName": "No Budie",
-    "faction": "Horde",
-    "level": 41,
-    "rankName": "Gamon",
-    "rankIndex": 9,
-    "race": "Orc",
-    "gender": "male",
-    "className": "Hunter",
-    "spec": "",
-    "role": "",
-    "roles": [],
-    "offspec": "",
-    "offspecRole": "",
-    "playstyle": "Raiding",
-    "playstyles": [
-      "Raiding"
-    ],
-    "professions": [],
-    "profession1": "",
-    "profession2": "",
-    "notes": "varfus crew",
-    "webNotes": "",
-    "publicNote": "varfus crew",
-    "zone": "Badlands",
-    "isOnline": false,
-    "lastOnlineDays": 0,
-    "synced": false,
-    "pin": "",
-    "createdAt": "2026-11-17T18:09:44.954Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-jn6a",
     "playerName": "Max Clubhouse",
     "faction": "Horde",
-    "level": 37,
+    "level": 40,
     "rankName": "Gamon",
     "rankIndex": 9,
     "race": "Undead",
@@ -1176,19 +1209,19 @@
     "notes": "wubs friend",
     "webNotes": "",
     "publicNote": "wubs friend",
-    "zone": "Arathi Highlands",
+    "zone": "The Barrens",
     "isOnline": false,
     "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-p4ya",
     "playerName": "The Tim",
     "faction": "Horde",
-    "level": 36,
+    "level": 37,
     "rankName": "Gamon",
     "rankIndex": 9,
     "race": "Orc",
@@ -1217,7 +1250,75 @@
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
+  },
+  {
+    "id": "tbs-1794690747451-tjkn",
+    "playerName": "Donkey Shanks",
+    "faction": "Horde",
+    "level": 36,
+    "rankName": "Gamon",
+    "rankIndex": 9,
+    "race": "Undead",
+    "gender": "male",
+    "className": "Rogue",
+    "spec": "Combat",
+    "role": "Melee DPS",
+    "roles": [
+      "Melee DPS"
+    ],
+    "offspec": "",
+    "offspecRole": "",
+    "playstyle": "Raiding",
+    "playstyles": [
+      "Raiding"
+    ],
+    "professions": [],
+    "profession1": "",
+    "profession2": "",
+    "notes": "friend of mead",
+    "webNotes": "",
+    "publicNote": "friend of mead",
+    "zone": "The Barrens",
+    "isOnline": false,
+    "lastOnlineDays": 0,
+    "synced": false,
+    "pin": "",
+    "createdAt": "2026-11-14T21:12:27.451Z",
+    "updatedAt": "2026-12-02T20:48:28.841Z"
+  },
+  {
+    "id": "tbs-1796244508944-7ghk",
+    "playerName": "Sorin Beaumont",
+    "faction": "Horde",
+    "level": 35,
+    "rankName": "Gamon",
+    "rankIndex": 9,
+    "race": "Undead",
+    "gender": "male",
+    "className": "Paladin",
+    "spec": "",
+    "role": "",
+    "roles": [],
+    "offspec": "",
+    "offspecRole": "",
+    "playstyle": "Raiding",
+    "playstyles": [
+      "Raiding"
+    ],
+    "professions": [],
+    "profession1": "",
+    "profession2": "",
+    "notes": "Floon!",
+    "webNotes": "",
+    "publicNote": "Floon!",
+    "zone": "Stranglethorn Vale",
+    "isOnline": false,
+    "lastOnlineDays": 0,
+    "synced": false,
+    "pin": "",
+    "createdAt": "2026-12-02T20:48:28.841Z",
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-411x",
@@ -1248,46 +1349,11 @@
     "publicNote": "Friend of Meu, brand new to wow",
     "zone": "Stranglethorn Vale",
     "isOnline": false,
-    "lastOnlineDays": 0,
+    "lastOnlineDays": 1,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
-  },
-  {
-    "id": "tbs-1794690747451-tjkn",
-    "playerName": "Donkey Shanks",
-    "faction": "Horde",
-    "level": 34,
-    "rankName": "Gamon",
-    "rankIndex": 9,
-    "race": "Undead",
-    "gender": "male",
-    "className": "Rogue",
-    "spec": "Combat",
-    "role": "Melee DPS",
-    "roles": [
-      "Melee DPS"
-    ],
-    "offspec": "",
-    "offspecRole": "",
-    "playstyle": "Raiding",
-    "playstyles": [
-      "Raiding"
-    ],
-    "professions": [],
-    "profession1": "",
-    "profession2": "",
-    "notes": "friend of mead",
-    "webNotes": "",
-    "publicNote": "friend of mead",
-    "zone": "Desolace",
-    "isOnline": false,
-    "lastOnlineDays": 0,
-    "synced": false,
-    "pin": "",
-    "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-p1oe",
@@ -1318,11 +1384,11 @@
     "publicNote": "Soooorry",
     "zone": "Undercity",
     "isOnline": false,
-    "lastOnlineDays": 0,
+    "lastOnlineDays": 1,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1795357753942-7d9a",
@@ -1351,11 +1417,44 @@
     "publicNote": "noog friend",
     "zone": "Desolace",
     "isOnline": false,
-    "lastOnlineDays": 1,
+    "lastOnlineDays": 2,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-22T14:29:13.939Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
+  },
+  {
+    "id": "tbs-1795869637855-5er0",
+    "playerName": "Formidabull Stormcaller",
+    "faction": "Horde",
+    "level": 32,
+    "rankName": "Gamon",
+    "rankIndex": 9,
+    "race": "Skyborne",
+    "gender": "female",
+    "className": "Shaman",
+    "spec": "",
+    "role": "",
+    "roles": [],
+    "offspec": "",
+    "offspecRole": "",
+    "playstyle": "Raiding",
+    "playstyles": [
+      "Raiding"
+    ],
+    "professions": [],
+    "profession1": "",
+    "profession2": "",
+    "notes": "itsssss BULL (he says for real)",
+    "webNotes": "",
+    "publicNote": "itsssss BULL (he says for real)",
+    "zone": "Undercity",
+    "isOnline": false,
+    "lastOnlineDays": 0,
+    "synced": false,
+    "pin": "",
+    "createdAt": "2026-11-28T12:40:37.851Z",
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-qoid",
@@ -1386,44 +1485,11 @@
     "publicNote": "Heals",
     "zone": "Hillsbrad Foothills",
     "isOnline": false,
-    "lastOnlineDays": 4,
+    "lastOnlineDays": 5,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
-  },
-  {
-    "id": "tbs-1795869637855-5er0",
-    "playerName": "Formidabull Stormcaller",
-    "faction": "Horde",
-    "level": 30,
-    "rankName": "Gamon",
-    "rankIndex": 9,
-    "race": "Skyborne",
-    "gender": "female",
-    "className": "Shaman",
-    "spec": "",
-    "role": "",
-    "roles": [],
-    "offspec": "",
-    "offspecRole": "",
-    "playstyle": "Raiding",
-    "playstyles": [
-      "Raiding"
-    ],
-    "professions": [],
-    "profession1": "",
-    "profession2": "",
-    "notes": "itsssss BULL (he says for real)",
-    "webNotes": "",
-    "publicNote": "itsssss BULL (he says for real)",
-    "zone": "Orgrimmar",
-    "isOnline": false,
-    "lastOnlineDays": 0,
-    "synced": false,
-    "pin": "",
-    "createdAt": "2026-11-28T12:40:37.851Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-760s",
@@ -1452,13 +1518,13 @@
     "notes": "Cheers",
     "webNotes": "",
     "publicNote": "Cheers",
-    "zone": "The Barrens",
+    "zone": "Thousand Needles",
     "isOnline": false,
-    "lastOnlineDays": 19,
+    "lastOnlineDays": 0,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1795357753942-pog5",
@@ -1487,11 +1553,11 @@
     "publicNote": "",
     "zone": "Orgrimmar",
     "isOnline": false,
-    "lastOnlineDays": 5,
+    "lastOnlineDays": 6,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-22T14:29:13.939Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1795869637855-2fhd",
@@ -1520,11 +1586,11 @@
     "publicNote": "Trohe's friend",
     "zone": "Thunder Bluff",
     "isOnline": false,
-    "lastOnlineDays": 0,
+    "lastOnlineDays": 1,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-28T12:40:37.851Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-gb5r",
@@ -1555,11 +1621,11 @@
     "publicNote": "Varfus' best friend <3",
     "zone": "The Barrens",
     "isOnline": false,
-    "lastOnlineDays": 12,
+    "lastOnlineDays": 13,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1795617515311-j1lg",
@@ -1588,11 +1654,11 @@
     "publicNote": "",
     "zone": "Thunder Bluff",
     "isOnline": false,
-    "lastOnlineDays": 3,
+    "lastOnlineDays": 4,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-25T14:38:35.149Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1794690747451-lft6",
@@ -1623,11 +1689,11 @@
     "publicNote": "Graham-Iazy-Bleaux LW",
     "zone": "Thunder Bluff",
     "isOnline": false,
-    "lastOnlineDays": 0,
+    "lastOnlineDays": 1,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-14T21:12:27.451Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   },
   {
     "id": "tbs-1795869637855-hx3n",
@@ -1656,10 +1722,10 @@
     "publicNote": "mike friend",
     "zone": "The Barrens",
     "isOnline": false,
-    "lastOnlineDays": 4,
+    "lastOnlineDays": 6,
     "synced": false,
     "pin": "",
     "createdAt": "2026-11-28T12:40:37.851Z",
-    "updatedAt": "2026-12-01T13:00:28.083Z"
+    "updatedAt": "2026-12-02T20:48:28.841Z"
   }
 ]
