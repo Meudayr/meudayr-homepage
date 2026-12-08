@@ -4088,6 +4088,7 @@
                 <nav class="nav-menu">
           <a href="index.html" class="nav-link" id="nav-home-link">Home</a>
           <a href="forever.html" class="nav-link active" id="nav-forever-link">Forever Roster</a>
+          <a href="schedules.html" class="nav-link" id="nav-schedules-link">Schedules</a>
           <a href="logs.html" class="nav-link" id="nav-logs-link">Logs</a>
           <a href="addons.html" class="nav-link" id="nav-addons-link">Addons</a>
           <a href="deathroller.html" class="nav-link nav-deathroller" id="nav-deathroller-link">Deathroller</a>
@@ -4882,6 +4883,61 @@
       <div style="display: flex; gap: 8px; justify-content: flex-end;">
         <button type="button" class="form-btn-cancel" style="margin: 0; width: auto;" onclick="closeImportModal()">Cancel</button>
         <button type="button" class="form-btn-submit" id="btn-confirm-import" style="margin: 0; width: auto; padding: 8px 18px; background: linear-gradient(135deg, #10b981, #059669); border-color: #10b981;" onclick="submitAddonExportSync()">Import &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Publish Raid Roster to Schedules Modal -->
+  <div class="pin-modal-overlay" id="publish-schedule-modal">
+    <div class="pin-modal-box" style="max-width: 520px; width: 92%;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div class="pin-modal-title" style="display: flex; align-items: center; gap: 8px;">
+          <svg style="width: 18px; height: 18px; color: #38bdf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Publish Roster to Schedules
+        </div>
+        <button type="button" onclick="closePublishScheduleModal()" style="background: none; border: none; color: var(--text-dark); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 4px;" title="Close">✕</button>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+        Publishes a view-only snapshot of this squad to <a href="schedules.html" target="_blank" style="color: #38bdf8;">schedules.html</a> with the date and start time.
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label for="pub-sched-title" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Squad Title</label>
+          <input id="pub-sched-title" type="text" class="form-input" placeholder="e.g. zmega">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label for="pub-sched-raid" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Raid Instance</label>
+          <input id="pub-sched-raid" type="text" class="form-input" placeholder="e.g. The Barrow Deeps">
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 96px; gap: 10px;">
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label for="pub-sched-date" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Raid Date</label>
+          <input id="pub-sched-date" type="date" class="form-input">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label for="pub-sched-time" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Start Time</label>
+          <input id="pub-sched-time" type="time" class="form-input" value="20:00">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <label for="pub-sched-tz" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">TZ</label>
+          <select id="pub-sched-tz" class="form-input" style="padding: 8px 6px;">
+            <option value="EST">EST</option>
+            <option value="CST">CST</option>
+            <option value="MST">MST</option>
+            <option value="PST">PST</option>
+            <option value="Server">Server</option>
+          </select>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <label for="pub-sched-notes" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Notes (Optional)</label>
+        <input id="pub-sched-notes" type="text" class="form-input" maxlength="400" placeholder="e.g. Invites 15m prior, bring consumes & world buffs">
+      </div>
+      <div id="pub-sched-error" style="color: #ef4444; font-size: 0.8rem; font-weight: 600; display: none;"></div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button type="button" class="form-btn-cancel" style="margin: 0; width: auto;" onclick="closePublishScheduleModal()">Cancel</button>
+        <button type="button" class="form-btn-submit" id="btn-confirm-publish-sched" style="margin: 0; width: auto; padding: 8px 18px; background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8;" onclick="submitPublishSchedule()">Publish to Schedules</button>
       </div>
     </div>
   </div>
@@ -8979,6 +9035,134 @@
       });
     }
 
+    function openPublishScheduleModal() {
+      if (!(isAdminMode && adminPasskey)) {
+        showToast('Admin login required to publish raid schedules.', true);
+        openAdminModal();
+        return;
+      }
+      const team = getActiveRaidRoster();
+      if (!team) {
+        showToast('Select a raid roster to publish.', true);
+        return;
+      }
+      const defaultRaidBySize = { 10: 'The Barrow Deeps', 20: 'Hyjal Summit', 40: "Onyxia's Lair" };
+      const activeCat = getAllRaidCategories().find(c => c.id === activeRaidCategoryId);
+      const titleInput = document.getElementById('pub-sched-title');
+      const raidInput = document.getElementById('pub-sched-raid');
+      const dateInput = document.getElementById('pub-sched-date');
+      const timeInput = document.getElementById('pub-sched-time');
+      const tzSelect = document.getElementById('pub-sched-tz');
+      const notesInput = document.getElementById('pub-sched-notes');
+      const errEl = document.getElementById('pub-sched-error');
+
+      if (titleInput) titleInput.value = team.name || '';
+      if (raidInput) raidInput.value = defaultRaidBySize[Number(team.size) || 40] || '';
+      if (dateInput) dateInput.value = (activeCat && activeCat.date) ? activeCat.date : new Date().toISOString().slice(0, 10);
+      if (timeInput && !timeInput.value) timeInput.value = '20:00';
+      if (tzSelect && !tzSelect.value) tzSelect.value = 'EST';
+      if (notesInput) notesInput.value = '';
+      if (errEl) errEl.style.display = 'none';
+
+      const modal = document.getElementById('publish-schedule-modal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closePublishScheduleModal() {
+      const modal = document.getElementById('publish-schedule-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function buildScheduleSnapshotFromRoster(team, meta = {}) {
+      const size = Number(team.size) || 40;
+      const maxGroups = Math.max(1, Math.round(size / 5));
+      const groups = [];
+      for (let g = 1; g <= maxGroups; g++) {
+        const members = (team.assignments || [])
+          .filter(a => Number(a.group) === g)
+          .map(a => {
+            const isPug = Boolean(a.isPug);
+            const gm = isPug ? null : findGuildOrAltMember(a.playerName);
+            return {
+              playerName: a.playerName,
+              className: gm ? (gm.className || '') : (a.className || ''),
+              spec: a.spec || (gm ? (gm.spec || '') : ''),
+              role: a.role || (gm ? (gm.role || '') : ''),
+              isPug
+            };
+          });
+        groups.push({ group: g, members });
+      }
+      const activeCat = getAllRaidCategories().find(c => c.id === getRosterCategoryId(team));
+      return {
+        id: meta.id || `sched-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        sourceRosterId: team.id || '',
+        title: (meta.title || team.name || 'Raid Squad').trim(),
+        raidName: (meta.raidName || '').trim(),
+        size,
+        color: team.color || '#facc15',
+        date: (meta.date || '').trim(),
+        time: (meta.time || '').trim(),
+        timezone: (meta.timezone || 'EST').trim(),
+        notes: (meta.notes || '').trim(),
+        categoryName: (activeCat && activeCat.id !== 'default') ? activeCat.name : '',
+        groups
+      };
+    }
+
+    async function submitPublishSchedule() {
+      if (!(isAdminMode && adminPasskey)) {
+        showToast('Admin login required to publish raid schedules.', true);
+        openAdminModal();
+        return;
+      }
+      const team = getActiveRaidRoster();
+      if (!team) return;
+      const title = (document.getElementById('pub-sched-title')?.value || '').trim();
+      const raidName = (document.getElementById('pub-sched-raid')?.value || '').trim();
+      const date = (document.getElementById('pub-sched-date')?.value || '').trim();
+      const time = (document.getElementById('pub-sched-time')?.value || '').trim();
+      const timezone = (document.getElementById('pub-sched-tz')?.value || 'EST').trim();
+      const notes = (document.getElementById('pub-sched-notes')?.value || '').trim();
+      const errEl = document.getElementById('pub-sched-error');
+      const btn = document.getElementById('btn-confirm-publish-sched');
+
+      if (!title || !date) {
+        if (errEl) { errEl.textContent = 'Squad title and raid date are required.'; errEl.style.display = 'block'; }
+        return;
+      }
+
+      if (errEl) errEl.style.display = 'none';
+      if (btn) { btn.disabled = true; btn.textContent = 'Publishing...'; }
+
+      const schedule = buildScheduleSnapshotFromRoster(team, { title, raidName, date, time, timezone, notes });
+
+      try {
+        const res = await fetch('/api/schedules', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-key': adminPasskey
+          },
+          body: JSON.stringify({ schedule })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Failed to publish schedule.');
+
+        const publishedId = data.schedule?.id || schedule.id;
+        const shareUrl = `${window.location.origin}/schedules.html#${encodeURIComponent(publishedId)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).catch(() => {});
+        }
+        closePublishScheduleModal();
+        showToast(`Published "${title}" to Schedules! Link copied.`);
+      } catch (err) {
+        if (errEl) { errEl.textContent = err.message; errEl.style.display = 'block'; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Publish to Schedules'; }
+      }
+    }
+
     let openRaidRolePopoverFor = null;
 
     function handleRaidDragStart(e, source, playerName, fromGroup = null) {
@@ -9961,6 +10145,8 @@
             </div>
             <button type="button" class="toolbar-action-btn" onclick="renameActiveRaidRoster()">Rename</button>
             <button type="button" class="toolbar-action-btn" onclick="copyRaidRosterDiscord()">Copy Discord</button>
+            ${canAdminEdit ? `<button type="button" class="toolbar-action-btn" style="color:#38bdf8; border-color:rgba(56,189,248,0.35);" onclick="openPublishScheduleModal()">Publish to Schedule</button>` : ''}
+            <a href="schedules.html" class="toolbar-action-btn" style="text-decoration:none; color:#cbd5e1;" target="_blank" rel="noopener">View Schedules ↗</a>
             <button type="button" class="toolbar-action-btn" style="color:#f87171;" onclick="deleteActiveRaidRoster()">Delete</button>
             <button type="button" class="btn-import-export" onclick="saveRaidRosters()">
               ${raidRostersDirty ? 'Save Changes *' : 'Save Rosters'}

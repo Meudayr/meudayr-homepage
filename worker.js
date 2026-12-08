@@ -1626,6 +1626,141 @@ export default {
       }
     }
 
+    // Route: /api/schedules (GET, POST, DELETE, OPTIONS) — Published View-Only Raid Schedules
+    if (url.pathname === '/api/schedules') {
+      const schedCorsHeaders = {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, x-admin-key',
+        'Cache-Control': 'no-cache, no-store, must-revalidate'
+      };
+      const validAdminKey = (env && env.ADMIN_KEY) || 'dontgivemeadpi';
+
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: schedCorsHeaders });
+      }
+
+      async function getPublishedSchedules() {
+        if (env.LOGS_KV) {
+          try {
+            const data = await env.LOGS_KV.get('forever_published_schedules', 'json');
+            if (Array.isArray(data)) return data;
+          } catch (e) {}
+        }
+        return [];
+      }
+
+      if (request.method === 'GET') {
+        const schedules = await getPublishedSchedules();
+        return new Response(JSON.stringify({ success: true, schedules }), {
+          status: 200,
+          headers: schedCorsHeaders
+        });
+      }
+
+      if (request.method === 'POST') {
+        try {
+          const body = await request.json();
+          const providedAdminKey = request.headers.get('x-admin-key') || body.adminKey;
+          if (!providedAdminKey || providedAdminKey !== validAdminKey) {
+            return new Response(JSON.stringify({ success: false, error: 'Admin password required to publish raid schedules.' }), {
+              status: 403,
+              headers: schedCorsHeaders
+            });
+          }
+
+          const schedule = body.schedule;
+          if (!schedule || !schedule.title || !schedule.date) {
+            return new Response(JSON.stringify({ success: false, error: 'Schedule title and date are required.' }), {
+              status: 400,
+              headers: schedCorsHeaders
+            });
+          }
+
+          const schedules = await getPublishedSchedules();
+          const entry = {
+            id: (schedule.id && String(schedule.id).trim()) || `sched-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+            sourceRosterId: schedule.sourceRosterId || '',
+            title: String(schedule.title).trim().slice(0, 120),
+            raidName: String(schedule.raidName || '').trim().slice(0, 100),
+            size: Number(schedule.size) || 40,
+            color: String(schedule.color || '#facc15').trim(),
+            date: String(schedule.date).trim(),
+            time: String(schedule.time || '').trim(),
+            timezone: String(schedule.timezone || 'EST').trim(),
+            notes: String(schedule.notes || '').trim().slice(0, 400),
+            categoryName: String(schedule.categoryName || '').trim(),
+            groups: Array.isArray(schedule.groups) ? schedule.groups : [],
+            publishedAt: new Date().toISOString()
+          };
+
+          const existingIdx = schedules.findIndex(s => s.id === entry.id);
+          if (existingIdx >= 0) {
+            schedules[existingIdx] = entry;
+          } else {
+            schedules.push(entry);
+          }
+
+          if (env.LOGS_KV) {
+            await env.LOGS_KV.put('forever_published_schedules', JSON.stringify(schedules));
+          }
+
+          return new Response(JSON.stringify({ success: true, schedule: entry, schedules }), {
+            status: 200,
+            headers: schedCorsHeaders
+          });
+        } catch (e) {
+          return new Response(JSON.stringify({ success: false, error: e.message }), {
+            status: 500,
+            headers: schedCorsHeaders
+          });
+        }
+      }
+
+      if (request.method === 'DELETE') {
+        try {
+          let targetId = url.searchParams.get('id');
+          let providedAdminKey = request.headers.get('x-admin-key') || url.searchParams.get('admin_key');
+          if (!targetId) {
+            try {
+              const body = await request.json();
+              targetId = body.id;
+              if (body.adminKey) providedAdminKey = body.adminKey;
+            } catch (e) {}
+          }
+          if (!providedAdminKey || providedAdminKey !== validAdminKey) {
+            return new Response(JSON.stringify({ success: false, error: 'Admin password required to unpublish raid schedules.' }), {
+              status: 403,
+              headers: schedCorsHeaders
+            });
+          }
+          if (!targetId) {
+            return new Response(JSON.stringify({ success: false, error: 'Schedule ID is required.' }), {
+              status: 400,
+              headers: schedCorsHeaders
+            });
+          }
+
+          const schedules = await getPublishedSchedules();
+          const next = schedules.filter(s => s.id !== targetId);
+          if (env.LOGS_KV) {
+            await env.LOGS_KV.put('forever_published_schedules', JSON.stringify(next));
+          }
+
+          return new Response(JSON.stringify({ success: true, deletedId: targetId, schedules: next }), {
+            status: 200,
+            headers: schedCorsHeaders
+          });
+        } catch (e) {
+          return new Response(JSON.stringify({ success: false, error: e.message }), {
+            status: 500,
+            headers: schedCorsHeaders
+          });
+        }
+      }
+    }
+
     // Route: /api/alts (GET, POST, OPTIONS) — Persist Alt-to-Main assignments
     if (url.pathname === '/api/alts') {
       const altsCorsHeaders = {
