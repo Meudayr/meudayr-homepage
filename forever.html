@@ -4032,6 +4032,63 @@
       border-radius: 3px;
     }
 
+    .raid-buff-summary-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .raid-buff-tooltip {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 280px;
+      max-width: 85vw;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #14161d;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78);
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    .raid-buff-summary-wrap:hover .raid-buff-tooltip,
+    .raid-buff-summary-wrap:focus-within .raid-buff-tooltip {
+      display: block;
+    }
+
+    .raid-buff-tooltip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .raid-buff-tooltip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--text-main);
+    }
+
+    .raid-buff-tooltip-row-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .raid-buff-tooltip-row-left img {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
     .raid-slot-empty {
       padding: 6px 8px;
       border-radius: var(--radius-sm);
@@ -9947,6 +10004,39 @@
 
       const buffAnalysis = typeof getBuffAnalysis === 'function' ? getBuffAnalysis(teamRosterObjects) : null;
       const buffCoverageText = buffAnalysis ? `${buffAnalysis.totalCovered}/${buffAnalysis.totalBuffs} Buffs (${buffAnalysis.coveragePct}%)` : '';
+      const missingBuffs = buffAnalysis ? buffAnalysis.results.filter(r => r.status === 'missing') : [];
+      const flexOnlyBuffs = buffAnalysis ? buffAnalysis.results.filter(r => r.status === 'flex') : [];
+      const buffTooltipTitle = buffAnalysis
+        ? (missingBuffs.length > 0
+            ? `Missing Buffs (${missingBuffs.length}): ${missingBuffs.map(b => `${b.name} (${b.reqText})`).join(', ')}`
+            : `All ${buffAnalysis.totalBuffs} raid buffs covered!`)
+        : '';
+      const buffTooltipHtml = buffAnalysis ? `
+        <div class="raid-buff-tooltip" role="tooltip">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.74rem; font-weight:800; color:${missingBuffs.length ? '#f87171' : '#34d399'}; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:5px;">
+            <span>${missingBuffs.length ? `Missing Buffs (${missingBuffs.length})` : 'All Buffs Covered'}</span>
+            <span style="color:var(--text-muted); font-weight:600;">${buffAnalysis.totalCovered}/${buffAnalysis.totalBuffs}</span>
+          </div>
+          ${missingBuffs.length > 0 ? `
+            <div class="raid-buff-tooltip-list">
+              ${missingBuffs.map(b => `
+                <div class="raid-buff-tooltip-row">
+                  <span class="raid-buff-tooltip-row-left">
+                    <img src="${getIconUrl(b.icon)}" alt="">
+                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(b.name)}</span>
+                  </span>
+                  <span style="color:var(--text-muted); font-size:0.66rem; white-space:nowrap;">${escapeHtml(b.reqText)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div style="font-size:0.74rem; color:#a7f3d0; margin-top:6px;">Every raid buff is covered by an active spec.</div>`}
+          ${flexOnlyBuffs.length > 0 ? `
+            <div style="margin-top:7px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.07); font-size:0.68rem; color:#fbbf24;">
+              Offspec only: ${escapeHtml(flexOnlyBuffs.map(b => b.name).join(', '))}
+            </div>
+          ` : ''}
+        </div>
+      ` : '';
 
       // Build Group 1..N cards
       const ROLE_OPTIONS = [
@@ -10265,7 +10355,10 @@
                   <img src="${getIconUrl(ROLE_ICONS['Ranged DPS'])}" alt="Ranged"> Ranged: ${ranged}
                 </span>
               </div>
-              <span class="raid-summary-pill" style="color: #34d399; border-color: rgba(52,211,153,0.25);">${buffCoverageText}</span>
+              <div class="raid-buff-summary-wrap" tabindex="0" title="${escapeHtml(buffTooltipTitle)}">
+                <span class="raid-summary-pill" style="color: #34d399; border-color: rgba(52,211,153,0.25); cursor: help;">${buffCoverageText}</span>
+                ${buffTooltipHtml}
+              </div>
             </div>
 
             <div class="raid-groups-grid">
