@@ -5139,6 +5139,8 @@
     let raidPoolFilter = 'free_size'; // 'free_size' | 'not_in_current' | 'not_in_any' | 'all'
     let raidPoolRoleFilter = 'all'; // 'all' | 'Tank' | 'Healer' | 'Melee DPS' | 'Ranged DPS'
     let raidRostersDirty = false;
+    let raidAutoSaveTimer = null;
+    let raidAutoSaveStatus = 'saved'; // 'saved' | 'saving' | 'dirty' | 'error'
     let draggedRaidPlayer = null;
     let draggedRaidTeamId = null;
     let openRaidColorPopover = false;
@@ -8800,20 +8802,61 @@
       return inCat.find(r => r.id === activeRaidRosterId) || inCat[0];
     }
 
+    function updateRaidAutoSaveBadge() {
+      const el = document.getElementById('raid-autosave-status');
+      if (!el) return;
+      if (raidAutoSaveStatus === 'saving') {
+        el.textContent = 'Saving...';
+        el.style.color = '#fbbf24';
+        el.style.borderColor = 'rgba(251,191,36,0.35)';
+      } else if (raidAutoSaveStatus === 'error') {
+        el.textContent = 'Save Failed · Retry';
+        el.style.color = '#f87171';
+        el.style.borderColor = 'rgba(248,113,113,0.4)';
+      } else if (raidRostersDirty && !(isAdminMode && adminPasskey)) {
+        el.textContent = 'Unsaved (Admin Required)';
+        el.style.color = '#fbbf24';
+        el.style.borderColor = 'rgba(251,191,36,0.35)';
+      } else {
+        el.textContent = '✓ Auto-saved';
+        el.style.color = '#34d399';
+        el.style.borderColor = 'rgba(52,211,153,0.3)';
+      }
+    }
+
     function markRaidRostersDirty() {
       raidRostersDirty = true;
       localStorage.setItem('tbs_forever_raid_rosters', JSON.stringify(raidRosters));
       localStorage.setItem('tbs_forever_raid_categories', JSON.stringify(raidCategories));
       updateRaidTeamsCount();
+
+      if (isAdminMode && adminPasskey) {
+        raidAutoSaveStatus = 'saving';
+        updateRaidAutoSaveBadge();
+        clearTimeout(raidAutoSaveTimer);
+        raidAutoSaveTimer = setTimeout(() => {
+          saveRaidRosters({ silent: true });
+        }, 350);
+      } else {
+        raidAutoSaveStatus = 'dirty';
+        updateRaidAutoSaveBadge();
+      }
     }
 
-    async function saveRaidRosters() {
+    async function saveRaidRosters(options = {}) {
+      const silent = Boolean(options && options.silent);
+      clearTimeout(raidAutoSaveTimer);
       const keyToUse = adminPasskey;
       if (!keyToUse) {
-        openAdminModal();
-        showToast('Unlock Admin Mode to save raid rosters to the server.', true);
+        if (!silent) {
+          openAdminModal();
+          showToast('Unlock Admin Mode to save raid rosters to the server.', true);
+        }
         return;
       }
+
+      raidAutoSaveStatus = 'saving';
+      updateRaidAutoSaveBadge();
 
       try {
         const res = await fetch('/api/raid-rosters', {
@@ -8829,11 +8872,17 @@
           throw new Error(data.error || 'Failed to save raid rosters.');
         }
         raidRostersDirty = false;
+        raidAutoSaveStatus = 'saved';
         localStorage.setItem('tbs_forever_raid_rosters', JSON.stringify(raidRosters));
         localStorage.setItem('tbs_forever_raid_categories', JSON.stringify(raidCategories));
-        showToast('Raid rosters saved to server!');
-        renderRaidRosterBuilder();
+        updateRaidAutoSaveBadge();
+        if (!silent) {
+          showToast('Raid rosters saved to server!');
+          renderRaidRosterBuilder();
+        }
       } catch (err) {
+        raidAutoSaveStatus = 'error';
+        updateRaidAutoSaveBadge();
         showToast(err.message, true);
       }
     }
@@ -10155,8 +10204,8 @@
             ${canAdminEdit ? `<button type="button" class="toolbar-action-btn" style="color:#38bdf8; border-color:rgba(56,189,248,0.35);" onclick="openPublishScheduleModal()">Publish to Schedule</button>` : ''}
             <a href="schedules.html" class="toolbar-action-btn" style="text-decoration:none; color:#cbd5e1;" target="_blank" rel="noopener">View Schedules ↗</a>
             <button type="button" class="toolbar-action-btn" style="color:#f87171;" onclick="deleteActiveRaidRoster()">Delete</button>
-            <button type="button" class="btn-import-export" onclick="saveRaidRosters()">
-              ${raidRostersDirty ? 'Save Changes *' : 'Save Rosters'}
+            <button type="button" id="raid-autosave-status" class="toolbar-action-btn" style="font-size:0.74rem; color:${raidAutoSaveStatus === 'saving' ? '#fbbf24' : (raidAutoSaveStatus === 'error' ? '#f87171' : (raidRostersDirty && !canAdminEdit ? '#fbbf24' : '#34d399'))}; border-color:${raidAutoSaveStatus === 'saving' ? 'rgba(251,191,36,0.35)' : (raidAutoSaveStatus === 'error' ? 'rgba(248,113,113,0.4)' : (raidRostersDirty && !canAdminEdit ? 'rgba(251,191,36,0.35)' : 'rgba(52,211,153,0.3)'))};" onclick="saveRaidRosters()" title="Raid roster changes auto-save when Admin Mode is unlocked (click to sync now)">
+              ${raidAutoSaveStatus === 'saving' ? 'Saving...' : (raidAutoSaveStatus === 'error' ? 'Save Failed · Retry' : (raidRostersDirty && !canAdminEdit ? 'Unsaved (Admin Required)' : '✓ Auto-saved'))}
             </button>
           </div>
         </div>
