@@ -610,11 +610,15 @@
       }
     }
 
+    function getLocalIsoDate(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     function renderSchedules() {
       const root = document.getElementById('schedules-root');
       if (!root) return;
 
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = getLocalIsoDate();
       const q = (scheduleSearchQuery || '').trim().toLowerCase();
       const canAdmin = Boolean(localStorage.getItem('tbs_admin_passkey'));
       const activeHash = (window.location.hash || '').replace(/^#/, '');

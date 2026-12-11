@@ -8610,6 +8610,10 @@
       renderRaidRosterBuilder();
     }
 
+    function getLocalIsoDate(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     function toggleRaidCategoryPopout(e) {
       if (e) e.stopPropagation();
       if (!(isAdminMode && adminPasskey)) {
@@ -8619,7 +8623,7 @@
       }
       openRaidCategoryPopout = !openRaidCategoryPopout;
       if (openRaidCategoryPopout) {
-        const today = new Date().toISOString().slice(0, 10);
+        const today = getLocalIsoDate();
         raidCategoryDraft = { date: today, name: '', cloneFromId: '', keepAssignments: false };
       }
       openRaidAltPopout = false;
@@ -9061,7 +9065,7 @@
 
       if (titleInput) titleInput.value = team.name || '';
       if (raidInput) raidInput.value = defaultRaidBySize[Number(team.size) || 40] || '';
-      if (dateInput) dateInput.value = (activeCat && activeCat.date) ? activeCat.date : new Date().toISOString().slice(0, 10);
+      if (dateInput) dateInput.value = (activeCat && activeCat.date) ? activeCat.date : getLocalIsoDate();
       if (timeInput && !timeInput.value) timeInput.value = '20:00';
       if (tzSelect && !tzSelect.value) tzSelect.value = 'EST';
       if (notesInput) notesInput.value = '';
