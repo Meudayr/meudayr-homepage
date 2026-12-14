@@ -2281,8 +2281,12 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
-      overflow-x: auto;
+      overflow: visible;
       box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    #guild-table-panel {
+      overflow-x: auto;
     }
 
     .btn-export-csv {
@@ -4036,6 +4040,7 @@
       position: relative;
       display: inline-flex;
       align-items: center;
+      cursor: pointer;
     }
 
     .raid-buff-tooltip {
@@ -4050,12 +4055,13 @@
       background: #14161d;
       border: 1px solid rgba(52, 211, 153, 0.35);
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78);
-      z-index: 90;
+      z-index: 250;
       pointer-events: none;
     }
 
     .raid-buff-summary-wrap:hover .raid-buff-tooltip,
-    .raid-buff-summary-wrap:focus-within .raid-buff-tooltip {
+    .raid-buff-summary-wrap:focus-within .raid-buff-tooltip,
+    .raid-buff-summary-wrap.open .raid-buff-tooltip {
       display: block;
     }
 
@@ -5215,6 +5221,7 @@
     let selectedRoles = ["Melee DPS"];
     let selectedPlaystyles = ["Raiding"];
     let editingCurrentPin = "";
+    let editingAltId = null;
     let adminPasskey = localStorage.getItem('tbs_admin_passkey') || '';
     let isAdminMode = Boolean(adminPasskey);
     let pendingModalAction = null; // { type: 'edit'|'delete', entry }
@@ -5355,26 +5362,14 @@
         isPartyOnly: false
       },
       {
-        id: 'lotp',
-        name: 'Leader of the Pack',
+        id: 'lotp_moonkin',
+        name: 'Leader of the Pack / Moonkin Aura',
         category: 'Raid Aura',
         type: 'group',
         icon: 'spell_nature_unyeildingstamina',
-        description: '+3% Melee & Ranged Critical Strike chance for entire raid (Feral Combat Druid, raid-wide in Forever)',
+        description: '+3% Critical Strike aura for entire raid (Feral Combat or Balance Druid, raid-wide in Forever)',
         classes: ['Druid'],
-        specs: ['Feral Combat'],
-        isRaidWide: true,
-        isPartyOnly: false
-      },
-      {
-        id: 'moonkin_aura',
-        name: 'Moonkin Aura',
-        category: 'Raid Aura',
-        type: 'group',
-        icon: 'spell_nature_moonglow',
-        description: '+3% Spell Critical Strike chance for entire raid (Balance Druid, raid-wide in Forever)',
-        classes: ['Druid'],
-        specs: ['Balance'],
+        specs: ['Feral Combat', 'Balance'],
         isRaidWide: true,
         isPartyOnly: false
       },
@@ -9710,6 +9705,7 @@
 
     document.addEventListener('click', () => {
       closeMoreViewsMenu();
+      document.querySelectorAll('.raid-buff-summary-wrap.open').forEach(el => el.classList.remove('open'));
       if (openQuickSpecCardId) {
         openQuickSpecCardId = null;
         if (currentViewMode === 'cards') renderRoster();
@@ -10355,8 +10351,8 @@
                   <img src="${getIconUrl(ROLE_ICONS['Ranged DPS'])}" alt="Ranged"> Ranged: ${ranged}
                 </span>
               </div>
-              <div class="raid-buff-summary-wrap" tabindex="0" title="${escapeHtml(buffTooltipTitle)}">
-                <span class="raid-summary-pill" style="color: #34d399; border-color: rgba(52,211,153,0.25); cursor: help;">${buffCoverageText}</span>
+              <div class="raid-buff-summary-wrap" tabindex="0" title="${escapeHtml(buffTooltipTitle)}" onclick="event.stopPropagation(); this.classList.toggle('open');">
+                <span class="raid-summary-pill" title="${escapeHtml(buffTooltipTitle)}" style="color: #34d399; border-color: rgba(52,211,153,0.25); cursor: help;">${buffCoverageText}</span>
                 ${buffTooltipHtml}
               </div>
             </div>
@@ -10871,12 +10867,77 @@
           showToast(`A character named "${cleanPlayerName}" already exists in the roster! Characters cannot be overwritten — please delete the existing character first.`, true);
           return;
         }
-      } else {
+      } else if (!editingAltId) {
         const duplicateName = rosterList.find(x => x.id !== id && x.playerName.toLowerCase() === cleanPlayerName.toLowerCase());
         if (duplicateName) {
           showToast(`Another character named "${cleanPlayerName}" already exists in the roster!`, true);
           return;
         }
+      }
+
+      if (editingAltId) {
+        submitBtn.disabled = true;
+        submitText.textContent = 'Saving...';
+        try {
+          const altIdx = altsList.findIndex(a => a.id === editingAltId);
+          if (altIdx >= 0) {
+            const nowIso = new Date().toISOString();
+            altsList[altIdx] = {
+              ...altsList[altIdx],
+              playerName: cleanPlayerName,
+              level,
+              race,
+              gender: (document.getElementById('select-gender')?.value || (isFemaleRaceIcon ? 'female' : 'male')),
+              className,
+              spec,
+              role: selectedRole,
+              roles: [selectedRole],
+              offspec: offspec || '',
+              offspecRole: offspec ? finalOffspecRole : '',
+              professions,
+              profession1: prof1,
+              profession2: prof2,
+              playstyles: selectedPlaystyles,
+              playstyle: selectedPlaystyles[0],
+              webNotes,
+              updatedAt: nowIso
+            };
+          }
+          localStorage.setItem('tbs_forever_alts', JSON.stringify(altsList));
+          if (isAdminMode && adminPasskey) {
+            const res = await fetch('/api/alts', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-admin-key': adminPasskey
+              },
+              body: JSON.stringify({ alts: altsList })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              throw new Error(data.error || 'Failed to save alt changes.');
+            }
+            if (Array.isArray(data.alts)) {
+              altsList = data.alts;
+              localStorage.setItem('tbs_forever_alts', JSON.stringify(altsList));
+            }
+          }
+          showToast(`Updated alt ${cleanPlayerName}!`);
+          cancelEditMode();
+          if (currentViewMode === 'raids' || (currentViewMode === 'table' && currentTableSubTab === 'raids')) {
+            renderRaidRosterBuilder();
+          } else if (currentViewMode === 'alts' || (currentViewMode === 'table' && currentTableSubTab === 'alts')) {
+            renderAltsWorkflow();
+          }
+          isFormRetracted = true;
+          updateFormCollapseUI();
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          submitBtn.disabled = false;
+          submitText.textContent = 'Add Character';
+        }
+        return;
       }
 
       const newPinVal = document.getElementById('input-pin').value.trim();
@@ -10968,7 +11029,9 @@
         openAdminModal();
         return;
       }
-      const entry = rosterList.find(x => x.id === id);
+      const rosterEntry = rosterList.find(x => x.id === id);
+      const altEntry = !rosterEntry ? altsList.find(x => x.id === id) : null;
+      const entry = rosterEntry || altEntry;
       if (!entry) return;
 
       // If Admin Mode is active and passkey verified, bypass PIN check completely!
@@ -10988,10 +11051,11 @@
       }
 
       editingCurrentPin = entry.pin || '';
-      loadEntryIntoForm(entry);
+      editingAltId = altEntry ? altEntry.id : null;
+      loadEntryIntoForm(entry, Boolean(altEntry));
     }
 
-    function loadEntryIntoForm(entry) {
+    function loadEntryIntoForm(entry, isAltEntry = false) {
       isFemaleRaceIcon = (entry.gender === 'female');
       const genderInput = document.getElementById('select-gender');
       if (genderInput) genderInput.value = isFemaleRaceIcon ? 'female' : 'male';
@@ -11053,10 +11117,12 @@
       renderPlaystyleChips();
 
       // UI states
-      document.getElementById('form-heading-text').textContent = 'Edit Guild Member';
-      document.getElementById('form-subheading-text').textContent = `Update level, spec, or website-only notes for ${entry.playerName}.`;
+      document.getElementById('form-heading-text').textContent = isAltEntry ? 'Edit Guild Alt' : 'Edit Guild Member';
+      document.getElementById('form-subheading-text').textContent = isAltEntry
+        ? `Update level, spec, or website-only notes for alt ${entry.playerName}.`
+        : `Update level, spec, or website-only notes for ${entry.playerName}.`;
       document.getElementById('edit-mode-badge').style.display = 'inline-flex';
-      document.getElementById('btn-submit-text').textContent = 'Save Member Changes';
+      document.getElementById('btn-submit-text').textContent = isAltEntry ? 'Save Alt Changes' : 'Save Member Changes';
       document.getElementById('btn-cancel-edit').style.display = 'block';
 
       // Scroll form into view smoothly
@@ -11091,6 +11157,7 @@
       updateProfessionOptions();
 
       editingCurrentPin = '';
+      editingAltId = null;
       selectedRole = 'Melee DPS';
       selectedRoles = ['Melee DPS'];
       selectedPlaystyles = ['Raiding'];
