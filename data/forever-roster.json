@@ -813,9 +813,11 @@
     "race": "Skyborne",
     "gender": "male",
     "className": "Druid",
-    "spec": "",
-    "role": "",
-    "roles": [],
+    "spec": "Balance",
+    "role": "Ranged DPS",
+    "roles": [
+      "Ranged DPS"
+    ],
     "offspec": "",
     "offspecRole": "",
     "playstyle": "Raiding",
@@ -834,7 +836,7 @@
     "synced": false,
     "pin": "",
     "createdAt": "2026-12-01T13:00:28.083Z",
-    "updatedAt": "2026-12-14T14:06:50.892Z"
+    "updatedAt": "2026-12-15T16:58:47.562Z"
   },
   {
     "id": "tbs-1794690747451-udpn",
