@@ -95,6 +95,47 @@
       font-weight: 600;
       opacity: 0.85;
     }
+
+    .logs-type-filters {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logs-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .logs-type-pill:hover {
+      color: var(--text-main);
+      border-color: var(--card-border-hover);
+    }
+
+    .logs-type-pill.active {
+      background: rgba(192, 157, 82, 0.14);
+      border-color: rgba(226, 186, 102, 0.55);
+      color: #e2ba66;
+    }
+
+    .logs-type-count {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
 
 
     .last-updated {
@@ -1003,6 +1044,20 @@
           </svg>
         </button>
       </div>
+      <div class="logs-type-filters" role="group" aria-label="Filter by content type">
+        <button type="button" class="logs-type-pill active" data-type="all" id="filter-type-all" onclick="selectLogType('all')">
+          <span>All</span>
+          <span class="logs-type-count" id="type-count-all"></span>
+        </button>
+        <button type="button" class="logs-type-pill" data-type="raids" id="filter-type-raids" onclick="selectLogType('raids')">
+          <span>Raids</span>
+          <span class="logs-type-count" id="type-count-raids"></span>
+        </button>
+        <button type="button" class="logs-type-pill" data-type="dungeons" id="filter-type-dungeons" onclick="selectLogType('dungeons')">
+          <span>Dungeons</span>
+          <span class="logs-type-count" id="type-count-dungeons"></span>
+        </button>
+      </div>
       <div id="search-results-count" class="search-results-count" style="display: none;"></div>
     </div>
 
@@ -1047,6 +1102,7 @@
     let foreverReportsByAccount = {};
     let allReports = [];
     let currentSearchQuery = '';
+    let currentLogType = 'all';
     let currentPage = 1;
 
     function getActiveReportsMap() {
@@ -1205,11 +1261,64 @@
       return false;
     }
 
-    function getFilteredReports() {
-      if (!currentSearchQuery.trim()) {
-        return allReports;
+    function classifyReportType(report) {
+      if (!report) return 'other';
+      const zoneName = (report.zone?.name || '').toLowerCase();
+      const title = (report.title || '').toLowerCase();
+      const hasKeys = Array.isArray(report.keyLevels) && report.keyLevels.length > 0;
+      const hasMPlus = Array.isArray(report.difficulties) && report.difficulties.includes('Mythic+');
+
+      if (zoneName === 'dungeons' || zoneName.includes('mythic+') || hasKeys || hasMPlus) {
+        return 'dungeons';
       }
-      return allReports.filter(r => matchesSearch(r, currentSearchQuery));
+      if (typeof report.raidSize === 'number' && report.raidSize > 5) {
+        return 'raids';
+      }
+      if (zoneName && !zoneName.includes('delve')) {
+        return 'raids';
+      }
+      if (title.includes('dungeon')) {
+        return 'dungeons';
+      }
+      return 'other';
+    }
+
+    function updateTypeFilterCounts() {
+      const allCount = allReports.length;
+      const raidsCount = allReports.filter(r => classifyReportType(r) === 'raids').length;
+      const dungeonsCount = allReports.filter(r => classifyReportType(r) === 'dungeons').length;
+
+      const allEl = document.getElementById('type-count-all');
+      const raidsEl = document.getElementById('type-count-raids');
+      const dungeonsEl = document.getElementById('type-count-dungeons');
+      if (allEl) allEl.textContent = `(${allCount})`;
+      if (raidsEl) raidsEl.textContent = `(${raidsCount})`;
+      if (dungeonsEl) dungeonsEl.textContent = `(${dungeonsCount})`;
+
+      document.querySelectorAll('.logs-type-pill').forEach(btn => {
+        const active = btn.dataset.type === currentLogType;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function selectLogType(type) {
+      if (type !== 'all' && type !== 'raids' && type !== 'dungeons') return;
+      currentLogType = (type === currentLogType && type !== 'all') ? 'all' : type;
+      updateTypeFilterCounts();
+      currentPage = 1;
+      renderPage(1);
+    }
+
+    function getFilteredReports() {
+      let list = allReports;
+      if (currentLogType !== 'all') {
+        list = list.filter(r => classifyReportType(r) === currentLogType);
+      }
+      if (!currentSearchQuery.trim()) {
+        return list;
+      }
+      return list.filter(r => matchesSearch(r, currentSearchQuery));
     }
 
     function handleSearchInput(e) {
@@ -1512,6 +1621,7 @@
 
       allReports = getActiveReportsMap()[currentAccountId] || [];
       updateModeTabs();
+      updateTypeFilterCounts();
       updateHeaderSubtitle();
 
       const searchInput = document.getElementById('logs-search-input');
@@ -1605,6 +1715,7 @@
 
       allReports = getActiveReportsMap()[currentAccountId] || [];
       updateModeTabs();
+      updateTypeFilterCounts();
       updateHeaderSubtitle();
       renderAccountSwitcher();
 
@@ -1671,6 +1782,7 @@
 
       renderAccountSwitcher();
       updateModeTabs();
+      updateTypeFilterCounts();
       updateHeaderSubtitle();
       currentPage = 1;
       renderPage(1);
