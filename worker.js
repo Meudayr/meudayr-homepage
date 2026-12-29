@@ -147,6 +147,7 @@ async function fetchReportsPage(token, userId, page, apiUrl = WCL_MODERN_API) {
               encounterID
               kill
               size
+              friendlyPlayers
               name
               difficulty
               keystoneLevel
@@ -203,6 +204,7 @@ function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
     const keyLevelSet = new Set();
     let kills = 0;
     let wipes = 0;
+    let maxBracketSize = 0;
     let raidSize = 0;
 
     if (Array.isArray(r.fights)) {
@@ -210,8 +212,11 @@ function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
         if (f.encounterID && f.encounterID > 0) {
           if (f.kill === true) kills++;
           else if (f.kill === false) wipes++;
-          if (typeof f.size === 'number' && f.size > raidSize) {
-            raidSize = f.size;
+          if (typeof f.size === 'number' && f.size > maxBracketSize) {
+            maxBracketSize = f.size;
+          }
+          if (Array.isArray(f.friendlyPlayers) && f.friendlyPlayers.length > raidSize) {
+            raidSize = f.friendlyPlayers.length;
           }
         }
         if (f.difficulty && diffMap[f.difficulty]) {
@@ -274,7 +279,7 @@ function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
       keyLevels: Array.from(keyLevelSet),
       kills,
       wipes,
-      raidSize: raidSize > 0 ? raidSize : null
+      raidSize: (maxBracketSize > 5 || raidSize > 5) && raidSize > 0 ? raidSize : null
     };
   });
 }
@@ -401,7 +406,7 @@ async function performRefresh(env, requestUrl = null) {
   const finalOutput = {
     fetchedAt: new Date().toISOString(),
     foreverCheckedAt: new Date().toISOString(),
-    foreverSchemaVersion: 6,
+    foreverSchemaVersion: 7,
     accounts: accountList,
     reportsByAccount: updatedReportsByAccount,
     foreverReportsByAccount: updatedForeverByAccount,
@@ -600,7 +605,7 @@ export default {
         if (env.LOGS_KV) {
           let cached = await env.LOGS_KV.get('warcraft_logs', 'json');
           // Refresh logs when schema version bumps
-          if (cached && cached.foreverSchemaVersion !== 6 && env.WCL_CLIENT_ID && env.WCL_CLIENT_SECRET) {
+          if (cached && cached.foreverSchemaVersion !== 7 && env.WCL_CLIENT_ID && env.WCL_CLIENT_SECRET) {
             try {
               cached = await performRefresh(env, request.url);
             } catch (e) {}
