@@ -671,8 +671,13 @@
 
           let tanks = 0, healers = 0, melee = 0, ranged = 0, totalMembers = 0;
           const groupMap = new Map();
+          let standbyMembers = [];
           (s.groups || []).forEach(g => {
             const members = Array.isArray(g.members) ? g.members : [];
+            if (g.isStandby || Number(g.group) === 0) {
+              standbyMembers = standbyMembers.concat(members);
+              return;
+            }
             groupMap.set(Number(g.group), members);
             members.forEach(m => {
               totalMembers++;
@@ -683,27 +688,29 @@
             });
           });
 
+          const renderSchedMemberRow = (m) => {
+            const cls = m.className || '';
+            const color = cls ? (CLASS_COLORS[cls] || 'var(--text-main)') : '#38bdf8';
+            const icon = cls ? (CLASS_ICONS[cls] || 'inv_misc_questionmark') : (ROLE_ICONS[m.role] || 'inv_misc_questionmark');
+            const roleIcon = ROLE_ICONS[m.role] || 'ability_dualwield';
+            const isMatch = q && `${m.playerName || ''} ${cls} ${m.spec || ''}`.toLowerCase().includes(q);
+            const subText = [m.spec, cls].filter(Boolean).join(' ') || (m.isPug ? 'Any Class' : '');
+            return `
+              <div class="schedule-member-row ${m.isPug ? 'pug-row' : ''} ${isMatch ? 'search-match' : ''}" style="--slot-class-color: ${color};" title="${escapeHtml(`${m.playerName}${subText ? ' · ' + subText : ''}${m.role ? ' · ' + m.role : ''}`)}">
+                <div class="schedule-member-left">
+                  <img src="${getIconUrl(icon)}" style="border: 1px solid ${color};" alt="${escapeHtml(cls || m.role || '')}">
+                  ${m.isPug ? '<span class="schedule-pug-tag">PUG</span>' : ''}
+                  <span style="color: ${color}; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(m.playerName)}</span>
+                </div>
+                <img class="schedule-role-icon" src="${getIconUrl(roleIcon)}" alt="${escapeHtml(m.role || '')}" title="${escapeHtml(m.role || '')}">
+              </div>
+            `;
+          };
+
           let groupsHtml = '';
           for (let g = 1; g <= maxGroups; g++) {
             const members = groupMap.get(g) || [];
-            let rowsHtml = members.map(m => {
-              const cls = m.className || '';
-              const color = cls ? (CLASS_COLORS[cls] || 'var(--text-main)') : '#38bdf8';
-              const icon = cls ? (CLASS_ICONS[cls] || 'inv_misc_questionmark') : (ROLE_ICONS[m.role] || 'inv_misc_questionmark');
-              const roleIcon = ROLE_ICONS[m.role] || 'ability_dualwield';
-              const isMatch = q && `${m.playerName || ''} ${cls} ${m.spec || ''}`.toLowerCase().includes(q);
-              const subText = [m.spec, cls].filter(Boolean).join(' ') || (m.isPug ? 'Any Class' : '');
-              return `
-                <div class="schedule-member-row ${m.isPug ? 'pug-row' : ''} ${isMatch ? 'search-match' : ''}" style="--slot-class-color: ${color};" title="${escapeHtml(`${m.playerName}${subText ? ' · ' + subText : ''}${m.role ? ' · ' + m.role : ''}`)}">
-                  <div class="schedule-member-left">
-                    <img src="${getIconUrl(icon)}" style="border: 1px solid ${color};" alt="${escapeHtml(cls || m.role || '')}">
-                    ${m.isPug ? '<span class="schedule-pug-tag">PUG</span>' : ''}
-                    <span style="color: ${color}; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(m.playerName)}</span>
-                  </div>
-                  <img class="schedule-role-icon" src="${getIconUrl(roleIcon)}" alt="${escapeHtml(m.role || '')}" title="${escapeHtml(m.role || '')}">
-                </div>
-              `;
-            }).join('');
+            let rowsHtml = members.map(renderSchedMemberRow).join('');
 
             for (let empty = members.length; empty < 5; empty++) {
               rowsHtml += '<div class="schedule-empty-slot">Open Slot</div>';
@@ -720,6 +727,18 @@
             `;
           }
 
+          const standbyHtml = standbyMembers.length > 0 ? `
+            <div class="schedule-group-box" style="margin-top: 12px; border-style: dashed; border-color: rgba(251, 191, 36, 0.35);">
+              <div class="schedule-group-title" style="color: #fbbf24;">
+                <span>Standby / Overflow</span>
+                <span style="color: #fde68a;">${standbyMembers.length} Standby</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px;">
+                ${standbyMembers.map(renderSchedMemberRow).join('')}
+              </div>
+            </div>
+          ` : '';
+
           return `
             <article class="schedule-card ${activeHash === s.id ? 'hash-highlight' : ''}" id="${escapeHtml(s.id)}" style="--squad-color: ${escapeHtml(squadColor)};">
               <div class="schedule-card-header">
@@ -730,7 +749,7 @@
                     <div class="schedule-subtitle">
                       <span>${escapeHtml(raidLabel)}</span>
                       <span>·</span>
-                      <span>${size}-Man (${totalMembers}/${size})</span>
+                      <span>${size}-Man (${totalMembers}/${size}${standbyMembers.length ? ` + ${standbyMembers.length} Standby` : ''})</span>
                       ${s.categoryName ? `<span>· ${escapeHtml(s.categoryName)}</span>` : ''}
                     </div>
                   </div>
@@ -760,6 +779,7 @@
               <div class="schedule-groups-grid">
                 ${groupsHtml}
               </div>
+              ${standbyHtml}
             </article>
           `;
         }).join('');

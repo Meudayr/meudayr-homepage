@@ -9118,15 +9118,15 @@
 
       const maxGroups = (team.size || 40) / 5;
       let chosenGroup = targetGroup;
-      if (!chosenGroup) {
+      if (chosenGroup === null || chosenGroup === undefined) {
         for (let g = 1; g <= maxGroups; g++) {
-          const countInGroup = team.assignments.filter(a => a.group === g).length;
+          const countInGroup = team.assignments.filter(a => Number(a.group) === g).length;
           if (countInGroup < 5) {
             chosenGroup = g;
             break;
           }
         }
-        if (!chosenGroup) chosenGroup = 1;
+        if (chosenGroup === null || chosenGroup === undefined) chosenGroup = 0;
       }
 
       const guildMember = findGuildOrAltMember(playerName);
@@ -9188,20 +9188,25 @@
       const team = getActiveRaidRoster();
       if (!team) return;
       const maxGroups = (team.size || 40) / 5;
-      const lines = [`**${team.name} (${(team.assignments || []).length}/${team.size})**`];
+      const activeCount = (team.assignments || []).filter(a => Number(a.group) >= 1 && Number(a.group) <= maxGroups).length;
+      const standbyMembers = (team.assignments || []).filter(a => Number(a.group) === 0);
+      const formatDiscordLine = (a) => {
+        const gm = findGuildOrAltMember(a.playerName);
+        const cls = gm ? gm.className : (a.className || '');
+        const specPart = a.spec ? `${a.spec} ` : '';
+        const classPart = cls ? `${specPart}${cls}` : (a.isPug ? 'Any Class' : '');
+        const meta = [classPart, a.role].filter(Boolean).join(' - ');
+        const displayName = (a.isPug && !/\bpug\b/i.test(a.playerName)) ? `[PUG] ${a.playerName}` : a.playerName;
+        return `${displayName}${meta ? ` (${meta})` : ''}`;
+      };
+      const lines = [`**${team.name} (${activeCount}/${team.size}${standbyMembers.length ? ` + ${standbyMembers.length} Standby` : ''})**`];
       for (let g = 1; g <= maxGroups; g++) {
-        const members = (team.assignments || []).filter(a => a.group === g);
+        const members = (team.assignments || []).filter(a => Number(a.group) === g);
         if (members.length === 0) continue;
-        const names = members.map(a => {
-          const gm = findGuildOrAltMember(a.playerName);
-          const cls = gm ? gm.className : (a.className || '');
-          const specPart = a.spec ? `${a.spec} ` : '';
-          const classPart = cls ? `${specPart}${cls}` : (a.isPug ? 'Any Class' : '');
-          const meta = [classPart, a.role].filter(Boolean).join(' - ');
-          const displayName = (a.isPug && !/\bpug\b/i.test(a.playerName)) ? `[PUG] ${a.playerName}` : a.playerName;
-          return `${displayName}${meta ? ` (${meta})` : ''}`;
-        });
-        lines.push(`**Group ${g}:** ${names.join(', ')}`);
+        lines.push(`**Group ${g}:** ${members.map(formatDiscordLine).join(', ')}`);
+      }
+      if (standbyMembers.length > 0) {
+        lines.push(`**Standby:** ${standbyMembers.map(formatDiscordLine).join(', ')}`);
       }
       navigator.clipboard.writeText(lines.join('\n')).then(() => {
         showToast(`Copied ${team.name} lineup for Discord!`);
@@ -9300,7 +9305,7 @@
             return;
           }
         }
-        row.group = 1;
+        row.group = 0;
       };
 
       const tanks = rows.filter(r => r.role === 'Tank');
@@ -9491,7 +9496,7 @@
 
     function updateDiscordRowGroup(idx, value) {
       if (!discordImportRows[idx]) return;
-      discordImportRows[idx].group = Number(value) || 1;
+      discordImportRows[idx].group = Number(value);
     }
 
     function renderDiscordImportPreview() {
@@ -9531,8 +9536,9 @@
                 <option value="">PUG / Unmatched</option>
                 ${allGuildOpts.map(n => `<option value="${escapeHtml(n)}" ${row.matchedName === n ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
               </select>
-              <select class="form-input" style="width: 62px; padding: 3px 4px; font-size: 0.72rem;" onchange="updateDiscordRowGroup(${i}, this.value)">
-                ${Array.from({ length: maxGroups }, (_, gi) => gi + 1).map(g => `<option value="${g}" ${row.group === g ? 'selected' : ''}>G${g}</option>`).join('')}
+              <select class="form-input" style="width: 78px; padding: 3px 4px; font-size: 0.72rem;" onchange="updateDiscordRowGroup(${i}, this.value)">
+                ${Array.from({ length: maxGroups }, (_, gi) => gi + 1).map(g => `<option value="${g}" ${Number(row.group) === g ? 'selected' : ''}>G${g}</option>`).join('')}
+                <option value="0" ${Number(row.group) === 0 ? 'selected' : ''}>Standby</option>
               </select>
             </div>
           </div>
@@ -9594,11 +9600,12 @@
       const groupCounts = Array.from({ length: maxGroups + 1 }, () => 0);
 
       for (const row of discordImportRows) {
-        let g = Math.min(maxGroups, Math.max(1, Number(row.group) || 1));
-        if (groupCounts[g] >= 5) {
+        let g = Number(row.group);
+        if (Number.isNaN(g) || g < 0) g = 1;
+        if (g > maxGroups) g = 0;
+        if (g >= 1 && groupCounts[g] >= 5) {
           const openG = groupCounts.findIndex((cnt, idx) => idx >= 1 && cnt < 5);
-          if (openG < 1) continue;
-          g = openG;
+          g = openG >= 1 ? openG : 0;
         }
 
         if (row.matchedName) {
@@ -9612,7 +9619,7 @@
             role: row.role,
             spec: row.spec || (gm ? (gm.spec || '') : '')
           });
-          groupCounts[g]++;
+          if (g >= 1) groupCounts[g]++;
         } else {
           let pugName = row.displayName;
           if (seenNames.has(pugName.toLowerCase())) {
@@ -9630,7 +9637,7 @@
             role: row.role,
             group: g
           });
-          groupCounts[g]++;
+          if (g >= 1) groupCounts[g]++;
         }
       }
 
@@ -9695,21 +9702,28 @@
       const size = Number(team.size) || 40;
       const maxGroups = Math.max(1, Math.round(size / 5));
       const groups = [];
+      const mapAssignmentForSnapshot = (a) => {
+        const isPug = Boolean(a.isPug);
+        const gm = isPug ? null : findGuildOrAltMember(a.playerName);
+        return {
+          playerName: a.playerName,
+          className: gm ? (gm.className || '') : (a.className || ''),
+          spec: a.spec || (gm ? (gm.spec || '') : ''),
+          role: a.role || (gm ? (gm.role || '') : ''),
+          isPug
+        };
+      };
       for (let g = 1; g <= maxGroups; g++) {
         const members = (team.assignments || [])
           .filter(a => Number(a.group) === g)
-          .map(a => {
-            const isPug = Boolean(a.isPug);
-            const gm = isPug ? null : findGuildOrAltMember(a.playerName);
-            return {
-              playerName: a.playerName,
-              className: gm ? (gm.className || '') : (a.className || ''),
-              spec: a.spec || (gm ? (gm.spec || '') : ''),
-              role: a.role || (gm ? (gm.role || '') : ''),
-              isPug
-            };
-          });
+          .map(mapAssignmentForSnapshot);
         groups.push({ group: g, members });
+      }
+      const standbyMembers = (team.assignments || [])
+        .filter(a => Number(a.group) === 0)
+        .map(mapAssignmentForSnapshot);
+      if (standbyMembers.length > 0) {
+        groups.push({ group: 0, isStandby: true, members: standbyMembers });
       }
       const activeCat = getAllRaidCategories().find(c => c.id === getRosterCategoryId(team));
       return {
@@ -9842,8 +9856,8 @@
       let movingItem = team.assignments.find(a => a.playerName.toLowerCase() === lowerDrag);
       const isChangingGroup = !movingItem || movingItem.group !== targetGroup;
 
-      if (isChangingGroup) {
-        const countInTarget = team.assignments.filter(a => a.group === targetGroup).length;
+      if (isChangingGroup && Number(targetGroup) !== 0) {
+        const countInTarget = team.assignments.filter(a => Number(a.group) === Number(targetGroup)).length;
         if (countInTarget >= 5) {
           showToast(`Group ${targetGroup} is full (5/5).`, true);
           return;
@@ -10146,18 +10160,21 @@
       let role = (cfg.role || 'Melee DPS').trim();
       if (!allowed.includes(role)) role = allowed[0] || 'Melee DPS';
       const pugLabel = (cfg.label || '').trim();
-      const requestedGroup = cfg.group ? Number(cfg.group) : null;
+      const hasRequestedGroup = cfg.group !== '' && cfg.group !== null && cfg.group !== undefined;
+      const requestedGroup = hasRequestedGroup ? Number(cfg.group) : null;
       const maxGroups = (team.size || 40) / 5;
 
       if (editingPugPlayerName && !options) {
         const existingItem = team.assignments.find(a => a.playerName.toLowerCase() === editingPugPlayerName.toLowerCase() && a.isPug);
         if (existingItem) {
           let nextGroup = existingItem.group;
-          if (requestedGroup && requestedGroup !== existingItem.group) {
-            const countInTarget = team.assignments.filter(a => a.group === requestedGroup).length;
-            if (countInTarget >= 5) {
-              showToast(`Group ${requestedGroup} is full (5/5).`, true);
-              return;
+          if (requestedGroup !== null && requestedGroup !== existingItem.group) {
+            if (requestedGroup !== 0) {
+              const countInTarget = team.assignments.filter(a => Number(a.group) === requestedGroup).length;
+              if (countInTarget >= 5) {
+                showToast(`Group ${requestedGroup} is full (5/5).`, true);
+                return;
+              }
             }
             nextGroup = requestedGroup;
           }
@@ -10177,22 +10194,23 @@
       }
 
       let chosenGroup = requestedGroup;
-      if (chosenGroup) {
-        const countInTarget = team.assignments.filter(a => a.group === chosenGroup).length;
-        if (countInTarget >= 5) {
-          showToast(`Group ${chosenGroup} is full (5/5).`, true);
-          return;
+      if (chosenGroup !== null) {
+        if (chosenGroup !== 0) {
+          const countInTarget = team.assignments.filter(a => Number(a.group) === chosenGroup).length;
+          if (countInTarget >= 5) {
+            showToast(`Group ${chosenGroup} is full (5/5).`, true);
+            return;
+          }
         }
       } else {
         for (let g = 1; g <= maxGroups; g++) {
-          if (team.assignments.filter(a => a.group === g).length < 5) {
+          if (team.assignments.filter(a => Number(a.group) === g).length < 5) {
             chosenGroup = g;
             break;
           }
         }
-        if (!chosenGroup) {
-          showToast(`${team.name} is full (${team.size}/${team.size}).`, true);
-          return;
+        if (chosenGroup === null) {
+          chosenGroup = 0;
         }
       }
 
@@ -10360,7 +10378,11 @@
 
       const renderTeamTabBtn = (r) => {
         const squadColor = r.color || '#facc15';
-        const crestIcon = getSquadCrestIcon(r.size || 40);
+        const rSize = r.size || 40;
+        const rMaxG = Math.max(1, Math.round(rSize / 5));
+        const rActiveCnt = (r.assignments || []).filter(a => Number(a.group) >= 1 && Number(a.group) <= rMaxG).length;
+        const rStandbyCnt = (r.assignments || []).filter(a => Number(a.group) === 0).length;
+        const crestIcon = getSquadCrestIcon(rSize);
         const isActive = team && r.id === team.id;
         return `
           <button type="button"
@@ -10376,7 +10398,7 @@
                   onclick="activeRaidRosterId='${r.id}'; openRaidColorPopover=false; renderRaidRosterBuilder();">
             <img class="raid-squad-crest" src="${getIconUrl(crestIcon)}" alt="">
             <span>${escapeHtml(r.name)}</span>
-            <span class="raid-squad-count">${(r.assignments || []).length}/${r.size || 40}</span>
+            <span class="raid-squad-count">${rActiveCnt}/${rSize}${rStandbyCnt ? ` +${rStandbyCnt}` : ''}</span>
           </button>
         `;
       };
@@ -10490,7 +10512,9 @@
             <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
               ${(canAdminEdit && m.id) ? `<button type="button" class="raid-mini-edit-btn" onclick="event.stopPropagation(); startEdit('${escapeHtml(m.id)}')" title="Edit ${escapeHtml(m.playerName)}'s roster card">${editPencilSvg}</button>` : ''}
               ${assignedItem
-                ? `<span style="font-size: 0.68rem; color: #34d399; font-weight: 700; white-space: nowrap;">G${assignedItem.group}</span>`
+                ? (Number(assignedItem.group) === 0
+                    ? `<span style="font-size: 0.68rem; color: #fbbf24; font-weight: 700; white-space: nowrap;" title="On Standby">SB</span>`
+                    : `<span style="font-size: 0.68rem; color: #34d399; font-weight: 700; white-space: nowrap;">G${assignedItem.group}</span>`)
                 : `<button type="button" class="card-action-btn" style="padding: 3px 8px; font-size: 0.7rem; color: #facc15;" onclick="addMemberToRaidRoster('${safeName}')">+ Add</button>`
               }
             </div>
@@ -10498,10 +10522,12 @@
         `;
       }).join('') || '<div style="color: var(--text-dark); font-size: 0.8rem; text-align: center; padding: 16px;">No matching guild members.</div>';
 
-      // Role counts & Buff coverage for this raid team
+      // Role counts & Buff coverage for active raid members (Groups 1..maxGroups; Standby tracked separately)
       let tanks = 0, healers = 0, melee = 0, ranged = 0;
       const teamRosterObjects = [];
-      assignments.forEach(a => {
+      const activeAssignments = assignments.filter(a => Number(a.group) >= 1 && Number(a.group) <= maxGroups);
+      const standbyAssignments = assignments.filter(a => Number(a.group) === 0);
+      activeAssignments.forEach(a => {
         if (a.role === 'Tank') tanks++;
         else if (a.role === 'Healer') healers++;
         else if (a.role === 'Melee DPS') melee++;
@@ -10558,68 +10584,70 @@
         { role: 'Ranged DPS', cls: 'role-ranged', label: 'Ranged DPS' }
       ];
 
+      const renderSlotRow = (a, g) => {
+        const isPug = Boolean(a.isPug);
+        const gm = isPug ? null : findGuildOrAltMember(a.playerName);
+        const className = gm ? gm.className : (a.className || '');
+        const classColor = className ? (CLASS_COLORS[className] || 'var(--text-main)') : '#38bdf8';
+        const safeName = escapeHtml(a.playerName).replace(/'/g, "\\'");
+
+        const allowedRoles = getAllowedRolesForClass(className);
+        const curRole = (a.role && allowedRoles.includes(a.role)) ? a.role : getDefaultRoleForMember(gm || { className });
+        const classIcon = className ? (CLASS_ICONS[className] || 'inv_misc_questionmark') : (ROLE_ICONS[curRole] || 'inv_misc_questionmark');
+        const roleMeta = ROLE_OPTIONS.find(r => r.role === curRole) || ROLE_OPTIONS[2];
+        const roleIconUrl = getIconUrl(ROLE_ICONS[curRole] || 'ability_dualwield');
+        const allowedOptions = ROLE_OPTIONS.filter(opt => allowedRoles.includes(opt.role));
+        const canSwitchRole = allowedOptions.length > 1;
+        const isPopoverOpen = canSwitchRole && openRaidRolePopoverFor === a.playerName;
+
+        const popoverHtml = isPopoverOpen ? `
+          <div class="raid-role-popover" onclick="event.stopPropagation()">
+            ${allowedOptions.map(opt => `
+              <button type="button" class="raid-role-opt ${curRole === opt.role ? 'active' : ''}" title="${opt.label}" onclick="selectRaidSlotRole(event, '${safeName}', '${opt.role}')">
+                <img src="${getIconUrl(ROLE_ICONS[opt.role])}" alt="${opt.label}">
+              </button>
+            `).join('')}
+          </div>
+        ` : '';
+
+        const roleBtnAttrs = canSwitchRole
+          ? `title="Role: ${curRole} (click to change)" onclick="toggleRaidRolePopover(event, '${safeName}')"`
+          : `title="Role: ${curRole} (${escapeHtml(className)} only has ${curRole})" style="cursor: default;"`;
+
+        const slotSpecText = `${className || (isPug ? 'Any Class' : '')}${a.spec ? ' · ' + a.spec : ''}`;
+        const slotTitle = isPug
+          ? [`PUG Slot`, slotSpecText, `Role: ${curRole}`, 'Right-click to remove'].filter(Boolean).join(' | ')
+          : buildRaidPlayerTooltip(a.playerName, gm, slotSpecText ? [slotSpecText] : []);
+
+        return `
+          <div class="raid-slot-row ${isPug ? 'pug-slot' : ''} ${isPopoverOpen ? 'popover-open' : ''}" style="--slot-class-color: ${classColor};" title="${escapeHtml(slotTitle)}" draggable="true" oncontextmenu="event.preventDefault(); removeMemberFromRaidRoster('${safeName}')" ondragstart="handleRaidDragStart(event, 'group', '${safeName}', ${g})" ondragend="handleRaidDragEnd()" ondragover="handleRaidSlotDragOver(event, this)" ondragleave="handleRaidSlotDragLeave(event, this)" ondrop="handleRaidDropOnSlot(event, ${g}, '${safeName}')">
+            <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+              <span class="raid-slot-grip" title="Drag to reorder or move group">⋮⋮</span>
+              <img src="${getIconUrl(classIcon)}" style="width: 17px; height: 17px; border-radius: 3px; border: 1px solid ${classColor}; flex-shrink: 0;" alt="${escapeHtml(className || curRole)}">
+              ${isPug ? `<span class="raid-pug-badge">PUG</span>` : ''}
+              <span style="color: ${classColor}; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                ${escapeHtml(a.playerName)}
+              </span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
+              ${isPug ? `<button type="button" class="raid-mini-edit-btn" onmousedown="event.stopPropagation();" onclick="openEditRaidPug(event, '${safeName}')" title="Edit PUG slot">${editPencilSvg}</button>` : ''}
+              ${(!isPug && canAdminEdit && gm && gm.id) ? `<button type="button" class="raid-mini-edit-btn" onmousedown="event.stopPropagation();" onclick="event.stopPropagation(); startEdit('${escapeHtml(gm.id)}')" title="Edit ${escapeHtml(a.playerName)}'s roster card">${editPencilSvg}</button>` : ''}
+              <div class="raid-role-wrap" onmousedown="event.stopPropagation(); const r=this.closest('.raid-slot-row'); if(r) r.setAttribute('draggable','false');" onmouseup="const r=this.closest('.raid-slot-row'); if(r) r.setAttribute('draggable','true');" onmouseleave="const r=this.closest('.raid-slot-row'); if(r) r.setAttribute('draggable','true');">
+                <button type="button" class="raid-role-icon-btn ${roleMeta.cls}" ${roleBtnAttrs}>
+                  <img src="${roleIconUrl}" alt="${curRole}">
+                </button>
+                ${popoverHtml}
+              </div>
+              <button type="button" onclick="removeMemberFromRaidRoster('${safeName}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:0.78rem; padding:0 3px; opacity:0.75;" title="Remove from raid">✕</button>
+            </div>
+          </div>
+        `;
+      };
+
       let groupsHtml = '';
       for (let g = 1; g <= maxGroups; g++) {
-        const groupMembers = assignments.filter(a => a.group === g);
-        let slotsHtml = groupMembers.map(a => {
-          const isPug = Boolean(a.isPug);
-          const gm = isPug ? null : findGuildOrAltMember(a.playerName);
-          const className = gm ? gm.className : (a.className || '');
-          const classColor = className ? (CLASS_COLORS[className] || 'var(--text-main)') : '#38bdf8';
-          const safeName = escapeHtml(a.playerName).replace(/'/g, "\\'");
-
-          const allowedRoles = getAllowedRolesForClass(className);
-          const curRole = (a.role && allowedRoles.includes(a.role)) ? a.role : getDefaultRoleForMember(gm || { className });
-          const classIcon = className ? (CLASS_ICONS[className] || 'inv_misc_questionmark') : (ROLE_ICONS[curRole] || 'inv_misc_questionmark');
-          const roleMeta = ROLE_OPTIONS.find(r => r.role === curRole) || ROLE_OPTIONS[2];
-          const roleIconUrl = getIconUrl(ROLE_ICONS[curRole] || 'ability_dualwield');
-          const allowedOptions = ROLE_OPTIONS.filter(opt => allowedRoles.includes(opt.role));
-          const canSwitchRole = allowedOptions.length > 1;
-          const isPopoverOpen = canSwitchRole && openRaidRolePopoverFor === a.playerName;
-
-          const popoverHtml = isPopoverOpen ? `
-            <div class="raid-role-popover" onclick="event.stopPropagation()">
-              ${allowedOptions.map(opt => `
-                <button type="button" class="raid-role-opt ${curRole === opt.role ? 'active' : ''}" title="${opt.label}" onclick="selectRaidSlotRole(event, '${safeName}', '${opt.role}')">
-                  <img src="${getIconUrl(ROLE_ICONS[opt.role])}" alt="${opt.label}">
-                </button>
-              `).join('')}
-            </div>
-          ` : '';
-
-          const roleBtnAttrs = canSwitchRole
-            ? `title="Role: ${curRole} (click to change)" onclick="toggleRaidRolePopover(event, '${safeName}')"`
-            : `title="Role: ${curRole} (${escapeHtml(className)} only has ${curRole})" style="cursor: default;"`;
-
-          const slotSpecText = `${className || (isPug ? 'Any Class' : '')}${a.spec ? ' · ' + a.spec : ''}`;
-          const slotTitle = isPug
-            ? [`PUG Slot`, slotSpecText, `Role: ${curRole}`, 'Right-click to remove'].filter(Boolean).join(' | ')
-            : buildRaidPlayerTooltip(a.playerName, gm, slotSpecText ? [slotSpecText] : []);
-
-          return `
-            <div class="raid-slot-row ${isPug ? 'pug-slot' : ''} ${isPopoverOpen ? 'popover-open' : ''}" style="--slot-class-color: ${classColor};" title="${escapeHtml(slotTitle)}" draggable="true" oncontextmenu="event.preventDefault(); removeMemberFromRaidRoster('${safeName}')" ondragstart="handleRaidDragStart(event, 'group', '${safeName}', ${g})" ondragend="handleRaidDragEnd()" ondragover="handleRaidSlotDragOver(event, this)" ondragleave="handleRaidSlotDragLeave(event, this)" ondrop="handleRaidDropOnSlot(event, ${g}, '${safeName}')">
-              <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
-                <span class="raid-slot-grip" title="Drag to reorder or move group">⋮⋮</span>
-                <img src="${getIconUrl(classIcon)}" style="width: 17px; height: 17px; border-radius: 3px; border: 1px solid ${classColor}; flex-shrink: 0;" alt="${escapeHtml(className || curRole)}">
-                ${isPug ? `<span class="raid-pug-badge">PUG</span>` : ''}
-                <span style="color: ${classColor}; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                  ${escapeHtml(a.playerName)}
-                </span>
-              </div>
-              <div style="display: flex; align-items: center; gap: 5px; flex-shrink: 0;">
-                ${isPug ? `<button type="button" class="raid-mini-edit-btn" onmousedown="event.stopPropagation();" onclick="openEditRaidPug(event, '${safeName}')" title="Edit PUG slot">${editPencilSvg}</button>` : ''}
-                ${(!isPug && canAdminEdit && gm && gm.id) ? `<button type="button" class="raid-mini-edit-btn" onmousedown="event.stopPropagation();" onclick="event.stopPropagation(); startEdit('${escapeHtml(gm.id)}')" title="Edit ${escapeHtml(a.playerName)}'s roster card">${editPencilSvg}</button>` : ''}
-                <div class="raid-role-wrap" onmousedown="event.stopPropagation(); const r=this.closest('.raid-slot-row'); if(r) r.setAttribute('draggable','false');" onmouseup="const r=this.closest('.raid-slot-row'); if(r) r.setAttribute('draggable','true');" onmouseleave="const r=this.closest('.raid-slot-row'); if(r) r.setAttribute('draggable','true');">
-                  <button type="button" class="raid-role-icon-btn ${roleMeta.cls}" ${roleBtnAttrs}>
-                    <img src="${roleIconUrl}" alt="${curRole}">
-                  </button>
-                  ${popoverHtml}
-                </div>
-                <button type="button" onclick="removeMemberFromRaidRoster('${safeName}')" style="background:none; border:none; color:#f87171; cursor:pointer; font-size:0.78rem; padding:0 3px; opacity:0.75;" title="Remove from raid">✕</button>
-              </div>
-            </div>
-          `;
-        }).join('');
+        const groupMembers = assignments.filter(a => Number(a.group) === g);
+        let slotsHtml = groupMembers.map(a => renderSlotRow(a, g)).join('');
 
         for (let empty = groupMembers.length; empty < 5; empty++) {
           slotsHtml += `<div class="raid-slot-empty">Empty Slot</div>`;
@@ -10636,6 +10664,20 @@
           </div>
         `;
       }
+
+      const standbySlotsHtml = standbyAssignments.length > 0
+        ? `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px;">${standbyAssignments.map(a => renderSlotRow(a, 0)).join('')}</div>`
+        : `<div class="raid-slot-empty" style="padding: 10px;">Drop overflow players here (or add past ${team.size}/${team.size} cap)</div>`;
+
+      const standbyCardHtml = `
+        <div class="raid-group-card raid-standby-card" style="border-style: dashed; border-color: rgba(251, 191, 36, 0.32);" ondragover="handleRaidDragOver(event, this)" ondragleave="handleRaidDragLeave(event, this)" ondrop="handleRaidDropOnGroup(event, 0)">
+          <div class="raid-group-header">
+            <span style="color: #fbbf24;">Standby / Overflow</span>
+            <span class="raid-group-count-pill" style="color: #fbbf24; border-color: rgba(251,191,36,0.35);">${standbyAssignments.length} Standby</span>
+          </div>
+          ${standbySlotsHtml}
+        </div>
+      `;
 
       const activeSquadColor = team.color || '#facc15';
       const colorPopoverHtml = openRaidColorPopover ? `
@@ -10689,8 +10731,10 @@
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
-              ${assignedGroup
-                ? `<span style="font-size: 0.7rem; font-weight: 700; color: #34d399; padding: 2px 6px;">G${assignedGroup}</span>`
+              ${assignedGroup !== null
+                ? (Number(assignedGroup) === 0
+                    ? `<span style="font-size: 0.7rem; font-weight: 700; color: #fbbf24; padding: 2px 6px;">SB</span>`
+                    : `<span style="font-size: 0.7rem; font-weight: 700; color: #34d399; padding: 2px 6px;">G${assignedGroup}</span>`)
                 : `<button type="button" class="raid-pool-add-btn" onclick="event.stopPropagation(); addMemberToRaidRoster('${safeName}')">+ Add</button>`}
             </div>
           </div>
@@ -10768,6 +10812,7 @@
               <select id="raid-pug-group-select" class="form-input" style="padding: 6px 8px; font-size: 0.78rem;" onchange="raidPugDraft.group=this.value;">
                 <option value="">Auto</option>
                 ${pugGroupOptions}
+                <option value="0" ${String(raidPugDraft.group) === '0' ? 'selected' : ''}>Standby (${standbyAssignments.length})</option>
               </select>
             </div>
           </div>
@@ -10817,7 +10862,7 @@
           <div class="raid-pool-panel" ondragover="handleRaidDragOver(event, this)" ondragleave="handleRaidDragLeave(event, this)" ondrop="handleRaidDropOnPool(event)">
             <div style="display: flex; align-items: center; justify-content: space-between;">
               <strong style="font-size: 0.85rem; color: var(--text-main);">Guild Pool (${poolMembers.length}/${rosterList.length})</strong>
-              <span style="font-size: 0.72rem; color: var(--text-muted);">${assignments.length}/${team.size} Assigned</span>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">${activeAssignments.length}/${team.size} Assigned${standbyAssignments.length ? ` · ${standbyAssignments.length} SB` : ''}</span>
             </div>
             <input id="raid-pool-search-input" type="search" name="raid-pool-filter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="form-input" style="padding: 6px 10px; font-size: 0.8rem;" placeholder="Filter guild members..." value="${escapeHtml(raidPoolSearch)}" oninput="raidPoolSearch=this.value; renderRaidRosterBuilder();">
             <div class="raid-pool-filters">
@@ -10877,6 +10922,7 @@
             <div class="raid-groups-grid">
               ${groupsHtml}
             </div>
+            ${standbyCardHtml}
           </div>
         </div>
       `;
