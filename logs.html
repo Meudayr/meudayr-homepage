@@ -377,6 +377,50 @@
       letter-spacing: 0.5px;
     }
 
+    /* Live raid highlight (active within last 30 min) */
+    .log-card.live {
+      border-color: rgba(234, 179, 8, 0.75);
+      box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.25);
+    }
+
+    .log-card.live::before {
+      background: #eab308;
+      opacity: 1;
+    }
+
+    .log-card.live:hover {
+      border-color: #facc15;
+    }
+
+    .log-card.live .log-date-badge {
+      border-color: rgba(234, 179, 8, 0.5);
+      background: rgba(234, 179, 8, 0.1);
+    }
+
+    .live-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 100px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #facc15;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      vertical-align: middle;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #facc15;
+      animation: pulse 1.6s infinite;
+    }
+
     /* Loading / Error / Empty states */
     .state-box {
       text-align: center;
@@ -1281,8 +1325,17 @@
         ? `<span class="log-wipes">${report.wipes} ${report.wipes === 1 ? 'Wipe' : 'Wipes'}</span>`
         : '';
 
+      const LIVE_WINDOW_MS = 30 * 60 * 1000;
+      const lastActivity = report.endTime || report.startTime || 0;
+      const ageMs = Date.now() - lastActivity;
+      const isLive = lastActivity > 0 && ageMs < LIVE_WINDOW_MS && ageMs > -5 * 60 * 1000;
+
+      const badgeHtml = isLive
+        ? '<span class="live-tag"><span class="live-dot"></span>Live</span> '
+        : (isFirst ? '<span class="latest-tag">Latest</span> ' : '');
+
       const card = document.createElement('a');
-      card.className = 'log-card' + (isFirst ? ' latest' : '');
+      card.className = 'log-card' + (isLive ? ' live' : (isFirst ? ' latest' : ''));
       const fallbackBase = currentLogMode === 'forever' ? 'https://forever.warcraftlogs.com/reports' : 'https://www.warcraftlogs.com/reports';
       card.href = report.url || `${fallbackBase}/${report.code}`;
       card.target = '_blank';
@@ -1294,7 +1347,7 @@
         </div>
         <div class="log-info">
           <div class="log-title">
-            ${isFirst ? '<span class="latest-tag">Latest</span> ' : ''}${report.title || 'Combat Log'}
+            ${badgeHtml}${report.title || 'Combat Log'}
           </div>
           <div class="log-meta">
             ${seasonName ? `<span class="log-zone">${seasonName}</span>` : ''}
