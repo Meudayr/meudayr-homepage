@@ -146,6 +146,7 @@ async function fetchReportsPage(token, userId, page, apiUrl = WCL_MODERN_API) {
             fights {
               encounterID
               kill
+              size
               name
               difficulty
               keystoneLevel
@@ -192,6 +193,7 @@ async function fetchReportsPage(token, userId, page, apiUrl = WCL_MODERN_API) {
 }
 
 function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
+  const isForever = reportBaseUrl === WCL_FOREVER_REPORT_BASE;
   return rawReports.map(r => {
     const dungeonSet = new Set();
     const bossSet = new Set();
@@ -201,12 +203,16 @@ function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
     const keyLevelSet = new Set();
     let kills = 0;
     let wipes = 0;
+    let raidSize = 0;
 
     if (Array.isArray(r.fights)) {
       r.fights.forEach(f => {
         if (f.encounterID && f.encounterID > 0) {
           if (f.kill === true) kills++;
           else if (f.kill === false) wipes++;
+          if (typeof f.size === 'number' && f.size > raidSize) {
+            raidSize = f.size;
+          }
         }
         if (f.difficulty && diffMap[f.difficulty]) {
           difficultySet.add(diffMap[f.difficulty]);
@@ -219,7 +225,7 @@ function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
           let fullDungeon = dName;
           if (f.keystoneLevel) {
             fullDungeon = `${dName} +${f.keystoneLevel}`;
-          } else if (f.difficulty && diffMap[f.difficulty] && diffMap[f.difficulty] !== 'Mythic+') {
+          } else if (!isForever && f.difficulty && diffMap[f.difficulty] && diffMap[f.difficulty] !== 'Mythic+') {
             fullDungeon = `${dName} ${diffMap[f.difficulty]}`;
           }
           dungeonSet.add(fullDungeon);
@@ -231,9 +237,15 @@ function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
     }
 
     if (r.zone && r.zone.name && !r.zone.name.includes('Season') && r.zone.name !== 'VS / DR / MQD') {
-      const raidDiffs = Array.from(difficultySet).filter(d => d !== 'Mythic+');
-      const raidTag = raidDiffs.length > 0 ? `${r.zone.name} ${raidDiffs.join('/')}` : r.zone.name;
-      dungeonSet.add(raidTag);
+      if (isForever) {
+        if (r.zone.name !== 'Dungeons' || dungeonSet.size === 0) {
+          dungeonSet.add(r.zone.name);
+        }
+      } else {
+        const raidDiffs = Array.from(difficultySet).filter(d => d !== 'Mythic+');
+        const raidTag = raidDiffs.length > 0 ? `${r.zone.name} ${raidDiffs.join('/')}` : r.zone.name;
+        dungeonSet.add(raidTag);
+      }
     }
 
     if (r.masterData && Array.isArray(r.masterData.actors)) {
@@ -261,7 +273,8 @@ function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
       difficulties: Array.from(difficultySet),
       keyLevels: Array.from(keyLevelSet),
       kills,
-      wipes
+      wipes,
+      raidSize: raidSize > 0 ? raidSize : null
     };
   });
 }
@@ -388,7 +401,7 @@ async function performRefresh(env, requestUrl = null) {
   const finalOutput = {
     fetchedAt: new Date().toISOString(),
     foreverCheckedAt: new Date().toISOString(),
-    foreverSchemaVersion: 5,
+    foreverSchemaVersion: 6,
     accounts: accountList,
     reportsByAccount: updatedReportsByAccount,
     foreverReportsByAccount: updatedForeverByAccount,
@@ -587,7 +600,7 @@ export default {
         if (env.LOGS_KV) {
           let cached = await env.LOGS_KV.get('warcraft_logs', 'json');
           // Refresh logs when schema version bumps
-          if (cached && cached.foreverSchemaVersion !== 5 && env.WCL_CLIENT_ID && env.WCL_CLIENT_SECRET) {
+          if (cached && cached.foreverSchemaVersion !== 6 && env.WCL_CLIENT_ID && env.WCL_CLIENT_SECRET) {
             try {
               cached = await performRefresh(env, request.url);
             } catch (e) {}

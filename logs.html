@@ -283,7 +283,8 @@
       font-weight: 600;
     }
 
-    .log-duration {
+    .log-duration,
+    .log-raid-size {
       font-size: 0.82rem;
       color: var(--text-dark);
       display: flex;
@@ -291,7 +292,8 @@
       gap: 4px;
     }
 
-    .log-duration svg {
+    .log-duration svg,
+    .log-raid-size svg {
       width: 13px;
       height: 13px;
       stroke: currentColor;
@@ -1193,7 +1195,25 @@
 
     function cleanDungeonTags(dungeons, zoneName) {
       if (!Array.isArray(dungeons)) return [];
-      
+
+      if (currentLogMode === 'forever') {
+        const stripped = dungeons
+          .map(d => d.replace(/\s+(Normal|Heroic|Mythic|LFR|40 Man)(\/(Normal|Heroic|Mythic|LFR|40 Man))*$/i, '').trim())
+          .filter(Boolean);
+        let tags = Array.from(new Set(stripped));
+        if (tags.length > 1) {
+          tags = tags.filter(t => t.toLowerCase() !== 'dungeons');
+        }
+        if (zoneName && zoneName.toLowerCase() !== 'dungeons') {
+          const zLow = zoneName.toLowerCase();
+          const hasMatchingZone = tags.some(t => t.toLowerCase() === zLow || t.toLowerCase() === `the ${zLow}`);
+          if (hasMatchingZone && tags.every(t => t.toLowerCase().includes(zLow))) {
+            tags = [zoneName];
+          }
+        }
+        return tags;
+      }
+
       let filtered = dungeons.filter(d => !d.startsWith('VS / DR / MQD'));
       if (filtered.length === 0) filtered = dungeons;
 
@@ -1248,6 +1268,12 @@
         ? `<div class="log-dungeons">${cleanDungeons.map(d => `<span class="dungeon-tag">${escapeHtml(d)}</span>`).join('')}</div>`
         : '';
 
+      const raidSizeHtml = (typeof report.raidSize === 'number' && report.raidSize > 5)
+        ? `<span class="log-raid-size" title="Players in raid">
+            <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 00-3-3.87"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 3.13a4 4 0 010 7.75"/></svg>
+            ${report.raidSize} Players
+          </span>`
+        : '';
       const killsHtml = (typeof report.kills === 'number' && report.kills > 0)
         ? `<span class="log-kills">${report.kills} ${report.kills === 1 ? 'Kill' : 'Kills'}</span>`
         : '';
@@ -1276,6 +1302,7 @@
               <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               ${durationStr}
             </span>` : ''}
+            ${raidSizeHtml}
             ${killsHtml}
             ${wipesHtml}
           </div>
