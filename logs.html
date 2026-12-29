@@ -299,6 +299,28 @@
       flex-shrink: 0;
     }
 
+    .log-kills,
+    .log-wipes {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 4px;
+    }
+
+    .log-kills {
+      color: #81c784;
+      background: rgba(56, 142, 60, 0.14);
+      border: 1px solid rgba(129, 199, 132, 0.28);
+    }
+
+    .log-wipes {
+      color: #ef9a9a;
+      background: rgba(211, 47, 47, 0.14);
+      border: 1px solid rgba(239, 154, 154, 0.28);
+    }
+
     .log-dungeons {
       display: flex;
       flex-wrap: wrap;
@@ -1226,6 +1248,13 @@
         ? `<div class="log-dungeons">${cleanDungeons.map(d => `<span class="dungeon-tag">${escapeHtml(d)}</span>`).join('')}</div>`
         : '';
 
+      const killsHtml = (typeof report.kills === 'number' && report.kills > 0)
+        ? `<span class="log-kills">${report.kills} ${report.kills === 1 ? 'Kill' : 'Kills'}</span>`
+        : '';
+      const wipesHtml = (typeof report.wipes === 'number' && report.wipes > 0)
+        ? `<span class="log-wipes">${report.wipes} ${report.wipes === 1 ? 'Wipe' : 'Wipes'}</span>`
+        : '';
+
       const card = document.createElement('a');
       card.className = 'log-card' + (isFirst ? ' latest' : '');
       const fallbackBase = currentLogMode === 'forever' ? 'https://forever.warcraftlogs.com/reports' : 'https://www.warcraftlogs.com/reports';
@@ -1247,6 +1276,8 @@
               <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               ${durationStr}
             </span>` : ''}
+            ${killsHtml}
+            ${wipesHtml}
           </div>
           ${dungeonsHtml}
         </div>

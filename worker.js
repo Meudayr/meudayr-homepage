@@ -144,6 +144,8 @@ async function fetchReportsPage(token, userId, page, apiUrl = WCL_MODERN_API) {
               name
             }
             fights {
+              encounterID
+              kill
               name
               difficulty
               keystoneLevel
@@ -197,9 +199,15 @@ function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
     const classSet = new Set();
     const difficultySet = new Set();
     const keyLevelSet = new Set();
+    let kills = 0;
+    let wipes = 0;
 
     if (Array.isArray(r.fights)) {
       r.fights.forEach(f => {
+        if (f.encounterID && f.encounterID > 0) {
+          if (f.kill === true) kills++;
+          else if (f.kill === false) wipes++;
+        }
         if (f.difficulty && diffMap[f.difficulty]) {
           difficultySet.add(diffMap[f.difficulty]);
         }
@@ -251,7 +259,9 @@ function processRawReports(rawReports, reportBaseUrl = WCL_MODERN_REPORT_BASE) {
       players: Array.from(playerSet),
       classes: Array.from(classSet),
       difficulties: Array.from(difficultySet),
-      keyLevels: Array.from(keyLevelSet)
+      keyLevels: Array.from(keyLevelSet),
+      kills,
+      wipes
     };
   });
 }
@@ -355,7 +365,7 @@ async function performRefresh(env, requestUrl = null) {
     updatedReportsByAccount[acc.id] = reportList;
 
     const incomingForever = foreverResults.find(r => r.id === acc.id);
-    const existingForeverList = existingData?.foreverSchemaVersion === 4 ? (existingForeverByAccount[acc.id] || []) : [];
+    const existingForeverList = (existingData?.foreverSchemaVersion >= 4) ? (existingForeverByAccount[acc.id] || []) : [];
     const foreverList = (WCL_FOREVER_API && incomingForever && incomingForever.error === null && incomingForever.freshReports)
       ? reconcileReports(existingForeverList, incomingForever.freshReports, incomingForever.hasMorePages)
       : filterCleanReports(existingForeverList);
@@ -378,7 +388,7 @@ async function performRefresh(env, requestUrl = null) {
   const finalOutput = {
     fetchedAt: new Date().toISOString(),
     foreverCheckedAt: new Date().toISOString(),
-    foreverSchemaVersion: 4,
+    foreverSchemaVersion: 5,
     accounts: accountList,
     reportsByAccount: updatedReportsByAccount,
     foreverReportsByAccount: updatedForeverByAccount,
@@ -576,8 +586,8 @@ export default {
       try {
         if (env.LOGS_KV) {
           let cached = await env.LOGS_KV.get('warcraft_logs', 'json');
-          // Refresh Forever logs when schema version bumps
-          if (cached && cached.foreverSchemaVersion !== 4 && env.WCL_CLIENT_ID && env.WCL_CLIENT_SECRET) {
+          // Refresh logs when schema version bumps
+          if (cached && cached.foreverSchemaVersion !== 5 && env.WCL_CLIENT_ID && env.WCL_CLIENT_SECRET) {
             try {
               cached = await performRefresh(env, request.url);
             } catch (e) {}
