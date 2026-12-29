@@ -97,19 +97,18 @@
     }
 
     .logs-type-filters {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 6px;
+      flex-shrink: 0;
       flex-wrap: wrap;
     }
 
     .logs-type-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
+      gap: 5px;
+      padding: 8px 13px;
       border-radius: 999px;
       border: 1px solid var(--card-border);
       background: var(--card-bg);
@@ -562,15 +561,25 @@
 
     /* Search Bar */
     .logs-search-wrapper {
-      max-width: 480px;
+      max-width: 780px;
       margin: 24px auto 32px;
       padding: 0 16px;
+    }
+
+    .logs-search-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .logs-search-box {
       position: relative;
       display: flex;
       align-items: center;
+      flex: 1;
+      min-width: min(100%, 260px);
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 50px;
@@ -1024,39 +1033,41 @@
 
     <!-- Search Bar -->
     <div class="logs-search-wrapper">
-      <div class="logs-search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input 
-          type="text" 
-          id="logs-search-input" 
-          placeholder="Search by title, player, date, instance, or more" 
-          autocomplete="off"
-          spellcheck="false"
-          oninput="handleSearchInput(event)"
-        >
-        <button id="logs-search-clear" class="search-clear-btn" style="display: none;" onclick="clearSearch()" aria-label="Clear search">
-          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
+      <div class="logs-search-row">
+        <div class="logs-search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-        </button>
-      </div>
-      <div class="logs-type-filters" role="group" aria-label="Filter by content type">
-        <button type="button" class="logs-type-pill active" data-type="all" id="filter-type-all" onclick="selectLogType('all')">
-          <span>All</span>
-          <span class="logs-type-count" id="type-count-all"></span>
-        </button>
-        <button type="button" class="logs-type-pill" data-type="raids" id="filter-type-raids" onclick="selectLogType('raids')">
-          <span>Raids</span>
-          <span class="logs-type-count" id="type-count-raids"></span>
-        </button>
-        <button type="button" class="logs-type-pill" data-type="dungeons" id="filter-type-dungeons" onclick="selectLogType('dungeons')">
-          <span>Dungeons</span>
-          <span class="logs-type-count" id="type-count-dungeons"></span>
-        </button>
+          <input 
+            type="text" 
+            id="logs-search-input" 
+            placeholder="Search by title, player, date, instance, or more" 
+            autocomplete="off"
+            spellcheck="false"
+            oninput="handleSearchInput(event)"
+          >
+          <button id="logs-search-clear" class="search-clear-btn" style="display: none;" onclick="clearSearch()" aria-label="Clear search">
+            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="logs-type-filters" role="group" aria-label="Filter by content type">
+          <button type="button" class="logs-type-pill active" data-type="all" id="filter-type-all" onclick="selectLogType('all')">
+            <span>All</span>
+            <span class="logs-type-count" id="type-count-all"></span>
+          </button>
+          <button type="button" class="logs-type-pill" data-type="raids" id="filter-type-raids" onclick="selectLogType('raids')">
+            <span>Raids</span>
+            <span class="logs-type-count" id="type-count-raids"></span>
+          </button>
+          <button type="button" class="logs-type-pill" data-type="dungeons" id="filter-type-dungeons" onclick="selectLogType('dungeons')">
+            <span>Dungeons</span>
+            <span class="logs-type-count" id="type-count-dungeons"></span>
+          </button>
+        </div>
       </div>
       <div id="search-results-count" class="search-results-count" style="display: none;"></div>
     </div>
