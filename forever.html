@@ -5008,6 +5008,71 @@
     </div>
   </div>
 
+  <!-- Import Discord Raid Signups Modal -->
+  <div class="pin-modal-overlay" id="discord-import-modal">
+    <div class="pin-modal-box" style="max-width: 760px; width: 95%; max-height: 90vh; overflow-y: auto;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div class="pin-modal-title" style="display: flex; align-items: center; gap: 8px;">
+          <svg style="width: 18px; height: 18px; color: #818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          Import Discord Calendar Signups
+        </div>
+        <button type="button" onclick="closeDiscordImportModal()" style="background: none; border: none; color: var(--text-dark); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 4px;" title="Close">✕</button>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+        Upload or paste your Discord <code>raid-signups-*.json</code> export to create a pre-filled raid roster with matched guild members, roles, and groups.
+      </p>
+
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <label class="toolbar-action-btn" style="cursor: pointer; color: #a5b4fc; border-color: rgba(129,140,248,0.4);">
+          <input id="discord-import-file" type="file" accept=".json,application/json" style="display: none;" onchange="handleDiscordSignupFile(event)">
+          Choose .json File
+        </label>
+        <span id="discord-import-filename" style="font-size: 0.76rem; color: var(--text-muted);">Or paste JSON below</span>
+      </div>
+
+      <textarea id="discord-import-textarea" class="form-input" rows="4" placeholder='{"exportedAt":"...","raids":[{"name":"Tuesday 20-Man Raid","size":20,"signups":[...]}]}' style="font-family: monospace; font-size: 0.74rem; resize: vertical;" oninput="parseDiscordSignupsInput()"></textarea>
+
+      <div id="discord-import-config" style="display: none; flex-direction: column; gap: 10px;">
+        <div id="discord-raid-select-row" style="display: none;">
+          <label for="discord-raid-select" style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Select Raid Event</label>
+          <select id="discord-raid-select" class="form-input" style="margin-top: 4px;" onchange="onDiscordRaidSelectChange()"></select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 110px 1fr; gap: 8px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <label for="discord-roster-name" style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Roster Name</label>
+            <input id="discord-roster-name" type="text" class="form-input" style="padding: 6px 8px; font-size: 0.8rem;">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <label for="discord-roster-size" style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Size</label>
+            <select id="discord-roster-size" class="form-input" style="padding: 6px 8px; font-size: 0.8rem;" onchange="rebuildDiscordSignupRows()">
+              <option value="10">10-Man</option>
+              <option value="20" selected>20-Man</option>
+              <option value="40">40-Man</option>
+            </select>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <label for="discord-roster-category" style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Week / Category</label>
+            <select id="discord-roster-category" class="form-input" style="padding: 6px 8px; font-size: 0.8rem;"></select>
+          </div>
+        </div>
+
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-main); cursor: pointer;">
+          <input type="checkbox" id="discord-include-maybe" onchange="rebuildDiscordSignupRows()">
+          <span>Include "Maybe" signups</span>
+        </label>
+
+        <div id="discord-import-preview" class="import-audit-box"></div>
+      </div>
+
+      <div id="discord-import-error" style="color: #ef4444; font-size: 0.8rem; font-weight: 600; display: none;"></div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button type="button" class="form-btn-cancel" style="margin: 0; width: auto;" onclick="closeDiscordImportModal()">Cancel</button>
+        <button type="button" class="form-btn-submit" id="btn-confirm-discord-import" style="margin: 0; width: auto; padding: 8px 18px; background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: #818cf8;" onclick="submitDiscordRosterImport()" disabled>Create Pre-Filled Roster</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast-popup" id="toast-popup">
     <svg style="width: 18px; height: 18px; flex-shrink: 0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -9143,6 +9208,451 @@
       });
     }
 
+    let parsedDiscordExport = null;
+    let discordImportRows = [];
+
+    function normalizeMatchToken(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function normalizeDiscordSignupRole(rawRole) {
+      const r = String(rawRole || '').trim().toLowerCase();
+      if (r === 'tank') return 'Tank';
+      if (r === 'healer') return 'Healer';
+      if (r === 'ranged' || r === 'ranged dps') return 'Ranged DPS';
+      return 'Melee DPS';
+    }
+
+    function normalizeDiscordSignupSpec(className, rawSpec) {
+      const sp = String(rawSpec || '').trim();
+      if (!sp) return '';
+      if (className === 'Druid' && /^feral\b/i.test(sp)) return 'Feral Combat';
+      if (SPEC_DATA[className] && SPEC_DATA[className][sp]) return sp;
+      return sp;
+    }
+
+    function matchDiscordSignupToMember(signup) {
+      const rawDisplay = String(signup.displayName || '').trim();
+      const rawUser = String(signup.username || '').trim();
+      const signupClass = String(signup.class || signup.className || '').trim();
+
+      const parts = rawDisplay
+        .split(/[|()\/,\-]+/)
+        .map(p => normalizeMatchToken(p))
+        .filter(p => p.length >= 2);
+      const fullToken = normalizeMatchToken(rawDisplay);
+      const userToken = normalizeMatchToken(rawUser);
+      const tokens = [...new Set([fullToken, ...parts, userToken].filter(t => t.length >= 2))];
+
+      const candidates = [
+        ...rosterList.map(m => ({ member: m, source: 'main' })),
+        ...altsList.map(a => ({ member: a, source: 'alt' }))
+      ];
+
+      let best = null;
+      let bestScore = 0;
+
+      for (const c of candidates) {
+        const m = c.member;
+        const mNameNorm = normalizeMatchToken(m.playerName || '');
+        const noteNorm = normalizeMatchToken(`${m.publicNote || ''} ${m.notes || ''} ${m.webNotes || ''}`);
+        const classBonus = (signupClass && m.className === signupClass) ? 12 : 0;
+        const mainBonus = c.source === 'main' ? 3 : 0;
+        let score = 0;
+
+        for (const tok of tokens) {
+          if (mNameNorm && mNameNorm === tok) {
+            score = Math.max(score, 100 + classBonus + mainBonus);
+          } else if (tok.length >= 3 && mNameNorm && (mNameNorm.startsWith(tok) || mNameNorm.includes(tok) || tok.includes(mNameNorm))) {
+            score = Math.max(score, 82 + classBonus + mainBonus);
+          } else if (tok.length >= 2 && noteNorm && noteNorm.includes(tok)) {
+            score = Math.max(score, 68 + classBonus + mainBonus);
+          }
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = m;
+        }
+      }
+
+      return bestScore >= 70 ? best : null;
+    }
+
+    function autoAssignDiscordSignupsToGroups(rows, size) {
+      const maxGroups = Math.max(1, Math.round((Number(size) || 20) / 5));
+      const counts = Array.from({ length: maxGroups + 1 }, () => 0);
+
+      const assignNext = (row, preferGroup = null) => {
+        if (preferGroup && counts[preferGroup] < 5) {
+          counts[preferGroup]++;
+          row.group = preferGroup;
+          return;
+        }
+        for (let g = 1; g <= maxGroups; g++) {
+          if (counts[g] < 5) {
+            counts[g]++;
+            row.group = g;
+            return;
+          }
+        }
+        row.group = 1;
+      };
+
+      const tanks = rows.filter(r => r.role === 'Tank');
+      const healers = rows.filter(r => r.role === 'Healer');
+      const melee = rows.filter(r => r.role === 'Melee DPS');
+      const ranged = rows.filter(r => r.role === 'Ranged DPS');
+
+      tanks.forEach(r => assignNext(r, 1));
+      healers.forEach((r, idx) => assignNext(r, (idx % maxGroups) + 1));
+      melee.forEach(r => assignNext(r));
+      ranged.forEach(r => assignNext(r));
+    }
+
+    function openDiscordImportModal() {
+      if (!(isAdminMode && adminPasskey)) {
+        showToast('Admin login required to import Discord raid signups.', true);
+        openAdminModal();
+        return;
+      }
+      parsedDiscordExport = null;
+      discordImportRows = [];
+      const textarea = document.getElementById('discord-import-textarea');
+      const fileInput = document.getElementById('discord-import-file');
+      const fileLabel = document.getElementById('discord-import-filename');
+      const cfg = document.getElementById('discord-import-config');
+      const errEl = document.getElementById('discord-import-error');
+      const preview = document.getElementById('discord-import-preview');
+      const btn = document.getElementById('btn-confirm-discord-import');
+      const includeMaybe = document.getElementById('discord-include-maybe');
+
+      if (textarea) textarea.value = '';
+      if (fileInput) fileInput.value = '';
+      if (fileLabel) fileLabel.textContent = 'Or paste JSON below';
+      if (cfg) cfg.style.display = 'none';
+      if (errEl) errEl.style.display = 'none';
+      if (preview) preview.innerHTML = '';
+      if (includeMaybe) includeMaybe.checked = false;
+      if (btn) { btn.disabled = true; btn.textContent = 'Create Pre-Filled Roster'; }
+
+      const modal = document.getElementById('discord-import-modal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeDiscordImportModal() {
+      const modal = document.getElementById('discord-import-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function handleDiscordSignupFile(e) {
+      const file = e?.target?.files?.[0];
+      if (!file) return;
+      const fileLabel = document.getElementById('discord-import-filename');
+      if (fileLabel) fileLabel.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const textarea = document.getElementById('discord-import-textarea');
+        if (textarea) textarea.value = String(ev.target.result || '');
+        parseDiscordSignupsInput();
+      };
+      reader.readAsText(file);
+    }
+
+    function parseDiscordSignupsInput() {
+      const raw = (document.getElementById('discord-import-textarea')?.value || '').trim();
+      const cfg = document.getElementById('discord-import-config');
+      const errEl = document.getElementById('discord-import-error');
+      const btn = document.getElementById('btn-confirm-discord-import');
+
+      if (!raw) {
+        parsedDiscordExport = null;
+        discordImportRows = [];
+        if (cfg) cfg.style.display = 'none';
+        if (errEl) errEl.style.display = 'none';
+        if (btn) btn.disabled = true;
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        if (cfg) cfg.style.display = 'none';
+        if (errEl) { errEl.textContent = 'Invalid JSON format.'; errEl.style.display = 'block'; }
+        if (btn) btn.disabled = true;
+        return;
+      }
+
+      const raids = Array.isArray(parsed?.raids) ? parsed.raids : (Array.isArray(parsed?.signups) ? [parsed] : []);
+      if (raids.length === 0) {
+        if (cfg) cfg.style.display = 'none';
+        if (errEl) { errEl.textContent = 'No raids or signups array found in JSON.'; errEl.style.display = 'block'; }
+        if (btn) btn.disabled = true;
+        return;
+      }
+
+      if (errEl) errEl.style.display = 'none';
+      parsedDiscordExport = { ...parsed, raids };
+
+      const raidSelRow = document.getElementById('discord-raid-select-row');
+      const raidSel = document.getElementById('discord-raid-select');
+      if (raidSel) {
+        raidSel.innerHTML = raids.map((r, idx) => `<option value="${idx}">${escapeHtml(r.name || `Raid ${idx + 1}`)} (${r.size || 20}-Man · ${(r.signups || []).length} signups)</option>`).join('');
+        raidSel.value = '0';
+      }
+      if (raidSelRow) raidSelRow.style.display = raids.length > 1 ? 'block' : 'none';
+      if (cfg) cfg.style.display = 'flex';
+      onDiscordRaidSelectChange();
+    }
+
+    function onDiscordRaidSelectChange() {
+      if (!parsedDiscordExport) return;
+      const idx = Number(document.getElementById('discord-raid-select')?.value || 0);
+      const raid = parsedDiscordExport.raids[idx] || parsedDiscordExport.raids[0];
+      if (!raid) return;
+
+      const nameInput = document.getElementById('discord-roster-name');
+      const sizeSel = document.getElementById('discord-roster-size');
+      const catSel = document.getElementById('discord-roster-category');
+
+      if (nameInput) nameInput.value = raid.name || 'Discord Raid';
+      const validSize = [10, 20, 40].includes(Number(raid.size)) ? String(raid.size) : '20';
+      if (sizeSel) sizeSel.value = validSize;
+
+      const localDate = raid.startsAt ? getLocalIsoDate(new Date(raid.startsAt)) : '';
+      if (catSel) {
+        const cats = getAllRaidCategories();
+        const autoOpt = localDate
+          ? `<option value="__auto_date__:${escapeHtml(localDate)}">New Date Category (Week of ${escapeHtml(formatCategoryDateLabel(localDate))})</option>`
+          : '';
+        catSel.innerHTML = autoOpt + cats.map(c => `<option value="${escapeHtml(c.id)}" ${c.id === activeRaidCategoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+        if (localDate) {
+          const matchingCat = cats.find(c => c.date === localDate);
+          catSel.value = matchingCat ? matchingCat.id : `__auto_date__:${localDate}`;
+        }
+      }
+
+      rebuildDiscordSignupRows();
+    }
+
+    function rebuildDiscordSignupRows() {
+      if (!parsedDiscordExport) return;
+      const idx = Number(document.getElementById('discord-raid-select')?.value || 0);
+      const raid = parsedDiscordExport.raids[idx] || parsedDiscordExport.raids[0];
+      if (!raid) return;
+
+      const includeMaybe = Boolean(document.getElementById('discord-include-maybe')?.checked);
+      const size = Number(document.getElementById('discord-roster-size')?.value || raid.size || 20);
+      const signups = Array.isArray(raid.signups) ? raid.signups : [];
+      const usedMembers = new Set();
+
+      discordImportRows = signups
+        .filter(s => {
+          const st = String(s.status || 'available').toLowerCase();
+          if (st === 'available') return true;
+          return includeMaybe && st === 'maybe';
+        })
+        .map(s => {
+          const className = String(s.class || s.className || '').trim();
+          const spec = normalizeDiscordSignupSpec(className, s.spec);
+          const role = normalizeDiscordSignupRole(s.role);
+          const matched = matchDiscordSignupToMember(s);
+          let matchedName = '';
+          if (matched && !usedMembers.has(matched.playerName.toLowerCase())) {
+            matchedName = matched.playerName;
+            usedMembers.add(matched.playerName.toLowerCase());
+          }
+          return {
+            slot: s.slot,
+            displayName: String(s.displayName || s.username || 'Unknown').trim(),
+            status: String(s.status || 'available').toLowerCase(),
+            className,
+            spec,
+            role,
+            matchedName,
+            group: 1
+          };
+        });
+
+      autoAssignDiscordSignupsToGroups(discordImportRows, size);
+      renderDiscordImportPreview();
+    }
+
+    function updateDiscordRowMatch(idx, value) {
+      if (!discordImportRows[idx]) return;
+      discordImportRows[idx].matchedName = value || '';
+      renderDiscordImportPreview();
+    }
+
+    function updateDiscordRowGroup(idx, value) {
+      if (!discordImportRows[idx]) return;
+      discordImportRows[idx].group = Number(value) || 1;
+    }
+
+    function renderDiscordImportPreview() {
+      const preview = document.getElementById('discord-import-preview');
+      const btn = document.getElementById('btn-confirm-discord-import');
+      if (!preview) return;
+
+      const size = Number(document.getElementById('discord-roster-size')?.value || 20);
+      const maxGroups = Math.max(1, Math.round(size / 5));
+      const matchedCount = discordImportRows.filter(r => Boolean(r.matchedName)).length;
+      const pugCount = discordImportRows.length - matchedCount;
+      const tanks = discordImportRows.filter(r => r.role === 'Tank').length;
+      const healers = discordImportRows.filter(r => r.role === 'Healer').length;
+      const melee = discordImportRows.filter(r => r.role === 'Melee DPS').length;
+      const ranged = discordImportRows.filter(r => r.role === 'Ranged DPS').length;
+
+      const allGuildOpts = [
+        ...rosterList.map(m => m.playerName),
+        ...altsList.map(a => a.playerName)
+      ].filter(Boolean).sort((a, b) => a.localeCompare(b));
+
+      const rowsHtml = discordImportRows.map((row, i) => {
+        const clsColor = CLASS_COLORS[row.className] || 'var(--text-main)';
+        const isMatched = Boolean(row.matchedName);
+        return `
+          <div class="import-audit-row ${isMatched ? 'audit-add' : 'audit-alt'}" style="align-items: center;">
+            <div style="min-width: 0; flex: 1;">
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span style="color: var(--text-dark); font-size: 0.68rem;">#${row.slot || (i + 1)}</span>
+                <strong style="color: ${clsColor};">${escapeHtml(row.displayName)}</strong>
+                <span style="color: var(--text-muted); font-size: 0.7rem;">${escapeHtml([row.spec, row.className].filter(Boolean).join(' '))} · ${escapeHtml(row.role)}</span>
+                ${row.status === 'maybe' ? '<span style="font-size:0.64rem; color:#fbbf24;">(Maybe)</span>' : ''}
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+              <select class="form-input" style="width: 155px; padding: 3px 6px; font-size: 0.72rem;" onchange="updateDiscordRowMatch(${i}, this.value)">
+                <option value="">PUG / Unmatched</option>
+                ${allGuildOpts.map(n => `<option value="${escapeHtml(n)}" ${row.matchedName === n ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}
+              </select>
+              <select class="form-input" style="width: 62px; padding: 3px 4px; font-size: 0.72rem;" onchange="updateDiscordRowGroup(${i}, this.value)">
+                ${Array.from({ length: maxGroups }, (_, gi) => gi + 1).map(g => `<option value="${g}" ${row.group === g ? 'selected' : ''}>G${g}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      preview.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          <strong style="font-size: 0.78rem; color: var(--text-main);">Signup Preview (${discordImportRows.length} players)</strong>
+          <span style="font-size: 0.7rem; color: var(--text-muted);">Tanks: ${tanks} · Healers: ${healers} · Melee: ${melee} · Ranged: ${ranged}</span>
+        </div>
+        <div class="import-audit-summary">
+          <span class="import-audit-pill" style="color:#34d399; border-color:rgba(52,211,153,0.3);">${matchedCount} Matched to Guild</span>
+          ${pugCount > 0 ? `<span class="import-audit-pill" style="color:#38bdf8; border-color:rgba(56,189,248,0.3);">${pugCount} Added as PUG</span>` : ''}
+        </div>
+        <div class="import-audit-list" style="max-height: 240px;">
+          ${rowsHtml || '<div style="font-size:0.76rem; color:var(--text-muted); padding:8px;">No available signups found.</div>'}
+        </div>
+      `;
+
+      if (btn) {
+        btn.disabled = discordImportRows.length === 0;
+        btn.textContent = `Create Pre-Filled Roster (${discordImportRows.length})`;
+      }
+    }
+
+    function submitDiscordRosterImport() {
+      if (!(isAdminMode && adminPasskey)) {
+        showToast('Admin login required to import Discord raid signups.', true);
+        openAdminModal();
+        return;
+      }
+      if (discordImportRows.length === 0) return;
+
+      const name = (document.getElementById('discord-roster-name')?.value || 'Discord Raid').trim();
+      const size = Number(document.getElementById('discord-roster-size')?.value || 20);
+      const catVal = document.getElementById('discord-roster-category')?.value || activeRaidCategoryId || 'default';
+
+      let targetCatId = catVal;
+      if (catVal.startsWith('__auto_date__:')) {
+        const dateStr = catVal.slice('__auto_date__:'.length);
+        const existingCat = raidCategories.find(c => c.date === dateStr);
+        if (existingCat) {
+          targetCatId = existingCat.id;
+        } else {
+          const newCat = {
+            id: `cat-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
+            name: `Week of ${formatCategoryDateLabel(dateStr)}`,
+            date: dateStr
+          };
+          raidCategories.push(newCat);
+          targetCatId = newCat.id;
+        }
+      }
+
+      const seenNames = new Set();
+      const assignments = [];
+      const maxGroups = Math.max(1, Math.round(size / 5));
+      const groupCounts = Array.from({ length: maxGroups + 1 }, () => 0);
+
+      for (const row of discordImportRows) {
+        let g = Math.min(maxGroups, Math.max(1, Number(row.group) || 1));
+        if (groupCounts[g] >= 5) {
+          const openG = groupCounts.findIndex((cnt, idx) => idx >= 1 && cnt < 5);
+          if (openG < 1) continue;
+          g = openG;
+        }
+
+        if (row.matchedName) {
+          const lower = row.matchedName.toLowerCase();
+          if (seenNames.has(lower)) continue;
+          seenNames.add(lower);
+          const gm = findGuildOrAltMember(row.matchedName);
+          assignments.push({
+            playerName: gm ? gm.playerName : row.matchedName,
+            group: g,
+            role: row.role,
+            spec: row.spec || (gm ? (gm.spec || '') : '')
+          });
+          groupCounts[g]++;
+        } else {
+          let pugName = row.displayName;
+          if (seenNames.has(pugName.toLowerCase())) {
+            let n = 2;
+            while (seenNames.has(`${pugName} #${n}`.toLowerCase())) n++;
+            pugName = `${pugName} #${n}`;
+          }
+          seenNames.add(pugName.toLowerCase());
+          assignments.push({
+            playerName: pugName,
+            isPug: true,
+            pugLabel: row.displayName,
+            className: row.className,
+            spec: row.spec,
+            role: row.role,
+            group: g
+          });
+          groupCounts[g]++;
+        }
+      }
+
+      const newTeam = {
+        id: `raid-${Date.now()}`,
+        name,
+        size,
+        color: '#818cf8',
+        categoryId: targetCatId === 'default' ? '' : targetCatId,
+        assignments,
+        updatedAt: new Date().toISOString()
+      };
+
+      raidRosters.push(newTeam);
+      activeRaidCategoryId = targetCatId || 'default';
+      activeRaidRosterId = newTeam.id;
+      closeDiscordImportModal();
+      markRaidRostersDirty();
+      renderRaidRosterBuilder();
+      showToast(`Created "${name}" with ${assignments.length} players from Discord signups!`);
+    }
+
     function openPublishScheduleModal() {
       if (!(isAdminMode && adminPasskey)) {
         showToast('Admin login required to publish raid schedules.', true);
@@ -9896,7 +10406,10 @@
           <div style="text-align: center; padding: 48px 20px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg);">
             <h3 style="color: var(--text-main); margin-bottom: 8px;">No Raid Rosters in "${escapeHtml(activeCategoryObj.name)}" Yet</h3>
             <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px;">${canAdminEdit ? 'Create a 10-man, 20-man, or 40-man raid roster for this date category and assign players from the guild pool.' : 'An admin can log in to create raid rosters for this category.'}</p>
-            ${canAdminEdit ? `<button type="button" class="form-btn-submit" style="width: auto; padding: 9px 18px;" onclick="createNewRaidRoster()">+ Create First Raid Roster</button>` : ''}
+            ${canAdminEdit ? `<div style="display:inline-flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="form-btn-submit" style="width: auto; padding: 9px 18px;" onclick="createNewRaidRoster()">+ Create First Raid Roster</button>
+              <button type="button" class="toolbar-action-btn" style="padding: 9px 16px; color:#a5b4fc; border-color:rgba(129,140,248,0.45);" onclick="openDiscordImportModal()">Import Discord Signups</button>
+            </div>` : ''}
           </div>
         `;
         return;
@@ -10268,6 +10781,7 @@
           <div class="raid-team-sections">
             ${sizeGroupsHtml}
             ${canAdminEdit ? `<button type="button" class="raid-team-tab warcraft-squad-btn" style="--squad-color: #34d399; color:#6ee7b7; align-self: flex-end;" onclick="createNewRaidRoster()">+ New Roster</button>` : ''}
+            ${canAdminEdit ? `<button type="button" class="raid-team-tab warcraft-squad-btn" style="--squad-color: #818cf8; color:#a5b4fc; align-self: flex-end;" onclick="openDiscordImportModal()">Import Discord</button>` : ''}
           </div>
           <div class="raid-builder-actions">
             <button type="button" class="raid-size-btn ${team.size === 10 ? 'active' : ''}" onclick="setActiveRaidSize(10)">10-Man</button>
