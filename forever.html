@@ -10270,6 +10270,9 @@
       const prevAltPopoutList = container.querySelector ? container.querySelector('.raid-alt-popout-list') : null;
       const prevAltPopoutScrollTop = prevAltPopoutList ? prevAltPopoutList.scrollTop : 0;
       const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+      const wasPoolSearchFocused = Boolean(activeEl && activeEl.id === 'raid-pool-search-input');
+      const poolSearchCaretStart = wasPoolSearchFocused && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+      const poolSearchCaretEnd = wasPoolSearchFocused && typeof activeEl.selectionEnd === 'number' ? activeEl.selectionEnd : poolSearchCaretStart;
       const wasAltSearchFocused = Boolean(activeEl && activeEl.id === 'raid-alt-popout-search');
       const altSearchCaret = wasAltSearchFocused && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
 
@@ -10700,7 +10703,7 @@
             <strong style="font-size: 0.83rem; color: var(--text-main);">All Guild Alts (${altsList.length})</strong>
             <button type="button" class="toolbar-action-btn" style="padding: 2px 8px; font-size: 0.72rem;" onclick="openRaidAltPopout=false; renderRaidRosterBuilder();">Close</button>
           </div>
-          <input id="raid-alt-popout-search" type="text" class="form-input" style="padding: 6px 10px; font-size: 0.8rem;" placeholder="Filter alts or main..." value="${escapeHtml(raidAltPopoutSearch)}" oninput="raidAltPopoutSearch=this.value; renderRaidRosterBuilder();">
+          <input id="raid-alt-popout-search" type="search" name="raid-alt-filter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="form-input" style="padding: 6px 10px; font-size: 0.8rem;" placeholder="Filter alts or main..." value="${escapeHtml(raidAltPopoutSearch)}" oninput="raidAltPopoutSearch=this.value; renderRaidRosterBuilder();">
           <div class="raid-alt-popout-list">
             ${altPopoutRowsHtml}
           </div>
@@ -10816,7 +10819,7 @@
               <strong style="font-size: 0.85rem; color: var(--text-main);">Guild Pool (${poolMembers.length}/${rosterList.length})</strong>
               <span style="font-size: 0.72rem; color: var(--text-muted);">${assignments.length}/${team.size} Assigned</span>
             </div>
-            <input id="raid-pool-search-input" type="text" class="form-input" style="padding: 6px 10px; font-size: 0.8rem;" placeholder="Filter guild members..." value="${escapeHtml(raidPoolSearch)}" oninput="raidPoolSearch=this.value; renderRaidRosterBuilder();">
+            <input id="raid-pool-search-input" type="search" name="raid-pool-filter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="form-input" style="padding: 6px 10px; font-size: 0.8rem;" placeholder="Filter guild members..." value="${escapeHtml(raidPoolSearch)}" oninput="raidPoolSearch=this.value; renderRaidRosterBuilder();">
             <div class="raid-pool-filters">
               <div class="raid-pool-filter-row" role="group" aria-label="Pool availability filter">
                 <button type="button" class="raid-pool-filter-pill ${raidPoolFilter === 'free_size' ? 'active' : ''}" onclick="setRaidPoolFilter('free_size')" title="Show players not in any ${activeSize}-Man roster">Not in ${activeSize}m</button>
@@ -10885,6 +10888,15 @@
       if (prevAltPopoutScrollTop > 0) {
         const nextAltList = container.querySelector ? container.querySelector('.raid-alt-popout-list') : null;
         if (nextAltList) nextAltList.scrollTop = prevAltPopoutScrollTop;
+      }
+      if (wasPoolSearchFocused) {
+        const nextPoolSearch = document.getElementById('raid-pool-search-input');
+        if (nextPoolSearch && typeof nextPoolSearch.focus === 'function') {
+          nextPoolSearch.focus();
+          if (poolSearchCaretStart !== null && typeof nextPoolSearch.setSelectionRange === 'function') {
+            nextPoolSearch.setSelectionRange(poolSearchCaretStart, poolSearchCaretEnd ?? poolSearchCaretStart);
+          }
+        }
       }
       if (wasAltSearchFocused) {
         const nextAltSearch = document.getElementById('raid-alt-popout-search');
