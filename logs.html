@@ -1060,7 +1060,7 @@
           </svg>
           <span id="refresh-btn-text">Refresh Logs</span>
         </button>
-        <button id="sync-forever-btn" class="sync-forever-btn" onclick="openForeverSyncModal()" title="Sync Forever logs from WarcraftLogs Forever">
+        <button id="sync-forever-btn" class="sync-forever-btn" style="display: none;" onclick="openForeverSyncModal()" title="Sync Forever logs from WarcraftLogs Forever">
           <span>Sync Forever Logs</span>
         </button>
       </div>
@@ -1196,6 +1196,9 @@
     }
 
     function getSeasonName(report) {
+      if (currentLogMode === 'forever') {
+        return report.zone?.name || 'WoW Forever';
+      }
       const rawZone = report.zone?.name || '';
       const match = rawZone.match(/^Mythic\+\s+Season\s+(\d+)/i);
       const startTime = report.startTime;
@@ -1396,11 +1399,21 @@
 
     function buildCard(report, isFirst) {
       const date = new Date(report.startTime);
-      const durationMs = report.endTime - report.startTime;
-      const durationMins = Math.round(durationMs / 60000);
-      const hours = Math.floor(durationMins / 60);
-      const mins = durationMins % 60;
-      const durationStr = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+      const hasValidDuration = Boolean(report.endTime && report.startTime && report.endTime > report.startTime);
+      const durationMs = hasValidDuration ? (report.endTime - report.startTime) : 0;
+      const isPlaceholderDuration = (
+        currentLogMode === 'forever' &&
+        durationMs === 3600000 &&
+        !report.zone &&
+        (!Array.isArray(report.bosses) || report.bosses.length === 0)
+      );
+      let durationStr = '';
+      if (hasValidDuration && !isPlaceholderDuration) {
+        const durationMins = Math.round(durationMs / 60000);
+        const hours = Math.floor(durationMins / 60);
+        const mins = durationMins % 60;
+        durationStr = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+      }
       const day = date.toLocaleDateString('en-US', { day: '2-digit' });
       const month = date.toLocaleDateString('en-US', { month: 'short' });
       const seasonName = getSeasonName(report);
@@ -1426,10 +1439,10 @@
           </div>
           <div class="log-meta">
             ${seasonName ? `<span class="log-zone">${seasonName}</span>` : ''}
-            <span class="log-duration">
+            ${durationStr ? `<span class="log-duration">
               <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               ${durationStr}
-            </span>
+            </span>` : ''}
           </div>
           ${dungeonsHtml}
         </div>
@@ -1459,12 +1472,14 @@
           const acc = accounts.find(a => a.id === currentAccountId) || { name: 'Meudayr', userId: 323892 };
           if (currentLogMode === 'forever') {
             const foreverListUrl = `https://forever.warcraftlogs.com/user/reports-list/${acc.userId || 323892}`;
+            const isAdmin = Boolean(localStorage.getItem('tbs_admin_passkey'));
             container.innerHTML = `
               <div class="no-results-state">
-                <div class="no-results-title">No Forever Logs Synced Yet</div>
-                <p class="no-results-text">Because WarcraftLogs Forever has not turned on its public <code style="color: #e2ba66;">/api/v2/client</code> endpoint yet, use the 1-Click Bookmarklet (or paste report links) to sync ${escapeHtml(acc.name)}'s Forever logs:</p>
+                <div class="no-results-title">No Forever Logs Yet</div>
+                <p class="no-results-text">No WoW Forever combat reports are cached for ${escapeHtml(acc.name)} yet. Click Refresh Logs or view them directly on WarcraftLogs Forever.</p>
                 <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                  <button class="clear-search-link" onclick="openForeverSyncModal()">Sync Forever Logs</button>
+                  <button class="clear-search-link" onclick="manualRefreshLogs()">Refresh Logs</button>
+                  ${isAdmin ? '<button class="clear-search-link" onclick="openForeverSyncModal()">Sync Forever Logs</button>' : ''}
                   <a class="clear-search-link" href="${foreverListUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block; text-decoration:none;">Open ${escapeHtml(acc.name)} on WarcraftLogs Forever</a>
                 </div>
               </div>`;
@@ -1573,7 +1588,8 @@
       }
       const syncBtn = document.getElementById('sync-forever-btn');
       if (syncBtn) {
-        syncBtn.style.display = currentLogMode === 'forever' ? 'inline-flex' : 'none';
+        const isAdmin = Boolean(localStorage.getItem('tbs_admin_passkey'));
+        syncBtn.style.display = (currentLogMode === 'forever' && isAdmin) ? 'inline-flex' : 'none';
       }
     }
 

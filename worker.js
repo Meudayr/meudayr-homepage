@@ -743,7 +743,7 @@ export default {
           if (!/^[a-zA-Z0-9]{12,24}$/.test(code)) continue;
 
           const startTime = Number(item.startTime) > 100000000000 ? Number(item.startTime) : (Date.now() - i * 1000);
-          const endTime = Number(item.endTime) >= startTime ? Number(item.endTime) : (startTime + 3600000);
+          const endTime = Number(item.endTime) > startTime ? Number(item.endTime) : null;
           const zoneName = typeof item.zone === 'string' ? item.zone.trim() : (item.zone?.name ? String(item.zone.name).trim() : '');
           const dungeons = Array.isArray(item.dungeons) && item.dungeons.length > 0
             ? item.dungeons.map(d => String(d).trim()).filter(Boolean)
